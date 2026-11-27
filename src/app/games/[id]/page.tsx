@@ -1,0 +1,135 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { canEditGame, getGame, getPlayers, getViewer } from "@/lib/data";
+import { formatDate, standings } from "@/lib/stats";
+import { EXPANSIONS } from "@/lib/types";
+import {
+  CalendarIcon,
+  CityIcon,
+  ExpansionBadge,
+  KnightIcon,
+  PinIcon,
+  PlayerHex,
+  RoadIcon,
+  SettlementIcon,
+} from "@/components/catan";
+
+export async function generateMetadata(props: PageProps<"/games/[id]">): Promise<Metadata> {
+  const { id } = await props.params;
+  const game = await getGame(id);
+  return { title: game ? `Game on ${formatDate(game.played_on)}` : "Game not found" };
+}
+
+export default async function GamePage(props: PageProps<"/games/[id]">) {
+  const { id } = await props.params;
+  const [game, players, viewer] = await Promise.all([getGame(id), getPlayers(), getViewer()]);
+  if (!game) notFound();
+
+  const byId = new Map(players.map((p) => [p.id, p]));
+  const winner = byId.get(game.winner_id);
+  const rows = standings(game);
+  const editable = canEditGame(game, viewer);
+  const recorder = players.find((p) => p.user_id && p.user_id === game.created_by);
+
+  return (
+    <div className="mx-auto max-w-3xl space-y-6">
+      <Link href="/games" className="font-display text-sm font-bold tracking-wide text-parchment/80 hover:text-parchment">
+        ← All games
+      </Link>
+
+      <section className="panel overflow-hidden">
+        <div className="flex flex-col items-center gap-3 border-b-4 border-dashed border-wood/20 bg-wheat/20 px-6 py-8 text-center">
+          {winner ? (
+            <>
+              <div className="relative">
+                <PlayerHex player={winner} size={84} />
+                <CityIcon className="absolute -top-5 left-1/2 h-8 w-8 -translate-x-1/2 text-wheat drop-shadow" />
+              </div>
+              <h1 className="panel-title text-3xl">
+                <Link href={`/players/${winner.id}`} className="hover:underline">
+                  {winner.name}
+                </Link>{" "}
+                won
+              </h1>
+            </>
+          ) : null}
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm text-ink-soft">
+            <span className="inline-flex items-center gap-1.5">
+              <CalendarIcon className="h-4 w-4 text-wood" /> {formatDate(game.played_on)}
+            </span>
+            {game.location ? (
+              <span className="inline-flex items-center gap-1.5">
+                <PinIcon className="h-4 w-4 text-wood" /> {game.location}
+              </span>
+            ) : null}
+            <ExpansionBadge label={EXPANSIONS[game.expansion]} />
+            <span>{game.game_players.length} players</span>
+          </div>
+        </div>
+
+        <div className="p-5 sm:p-8">
+          <h2 className="panel-title mb-3 text-xl">Final standings</h2>
+          <ol className="space-y-2">
+            {rows.map((gp, i) => {
+              const p = byId.get(gp.player_id);
+              if (!p) return null;
+              const isWinner = gp.player_id === game.winner_id;
+              return (
+                <li
+                  key={gp.player_id}
+                  className={`flex items-center gap-3 rounded-xl border-2 p-3 ${
+                    isWinner ? "border-wheat bg-wheat/15" : "border-sand bg-[#fffaf0]/60"
+                  }`}
+                >
+                  <span className="w-6 text-center font-display font-bold text-wood">{i + 1}</span>
+                  <PlayerHex player={p} size={36} />
+                  <Link href={`/players/${p.id}`} className="flex-1 font-semibold hover:underline">
+                    {p.name}
+                  </Link>
+                  <span className="flex items-center gap-2">
+                    {isWinner ? <CityIcon className="h-5 w-5 text-wheat" title="Winner" /> : null}
+                    {game.longest_road_id === p.id ? (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-brick/10 px-2 py-0.5 text-xs font-semibold text-brick-dark">
+                        <RoadIcon className="h-3.5 w-3.5" /> Longest Road
+                      </span>
+                    ) : null}
+                    {game.largest_army_id === p.id ? (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-ore/15 px-2 py-0.5 text-xs font-semibold text-ink">
+                        <KnightIcon className="h-3.5 w-3.5" /> Largest Army
+                      </span>
+                    ) : null}
+                  </span>
+                  <span className="token h-11 w-11 text-lg" title="Victory points">
+                    <span className={isWinner ? "text-brick" : ""}>{gp.victory_points}</span>
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+
+          {game.notes ? (
+            <div className="mt-6">
+              <h2 className="panel-title mb-2 text-xl">Notes</h2>
+              <p className="whitespace-pre-wrap rounded-xl border-2 border-dashed border-sand bg-[#fffaf0]/50 p-4 italic">
+                {game.notes}
+              </p>
+            </div>
+          ) : null}
+
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-dashed border-wood/30 pt-4 text-sm text-ink-soft">
+            <span className="inline-flex items-center gap-1.5">
+              <SettlementIcon className="h-4 w-4" />
+              Recorded{recorder ? ` by ${recorder.name}` : ""}
+            </span>
+            {editable ? (
+              <Link href={`/games/${game.id}/edit`} className="btn btn-secondary !py-1.5 text-sm">
+                Edit game
+              </Link>
+            ) : null}
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}

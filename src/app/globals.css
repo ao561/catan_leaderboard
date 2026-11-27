@@ -1,0 +1,182 @@
+@import "tailwindcss";
+
+@theme {
+  --color-sea: #1d5a86;
+  --color-sea-deep: #123c5e;
+  --color-parchment: #f6ebcf;
+  --color-parchment-dark: #ead6a6;
+  --color-wood: #6e4325;
+  --color-wood-dark: #46290f;
+  --color-ink: #3a2714;
+  --color-ink-soft: #6b5338;
+  --color-brick: #b2442a;
+  --color-brick-dark: #8a3220;
+  --color-wheat: #e2ae35;
+  --color-forest: #2f6b3a;
+  --color-pasture: #8dbf4c;
+  --color-ore: #6f7782;
+  --color-sand: #dcc48e;
+
+  --font-display: var(--font-cinzel), "Times New Roman", serif;
+  --font-sans: var(--font-lora), Georgia, serif;
+}
+
+html {
+  background-color: var(--color-sea-deep);
+}
+
+body {
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  /* The sea, with a faint hex grid like the board's frame. */
+  background-color: var(--color-sea);
+  background-image:
+    radial-gradient(ellipse at top, rgba(255, 255, 255, 0.12), transparent 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97'%3E%3Cpath d='M28 0 L56 16.2 L56 48.5 L28 64.7 L0 48.5 L0 16.2 Z M28 64.7 L28 97' fill='none' stroke='%23ffffff' stroke-opacity='0.07' stroke-width='1.5'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, var(--color-sea) 0%, var(--color-sea-deep) 100%);
+  background-attachment: fixed;
+}
+
+@layer components {
+  /* A parchment card in a wooden frame. */
+  .panel {
+    background-color: var(--color-parchment);
+    background-image: radial-gradient(
+      ellipse at center,
+      rgba(255, 255, 255, 0.35),
+      rgba(201, 165, 99, 0.15) 100%
+    );
+    border: 6px solid var(--color-wood);
+    border-radius: 14px;
+    box-shadow:
+      inset 0 0 0 2px var(--color-wood-dark),
+      inset 0 0 24px rgba(110, 67, 37, 0.18),
+      0 10px 24px rgba(0, 0, 0, 0.35);
+  }
+
+  .panel-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--color-wood-dark);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.55rem 1.1rem;
+    border-radius: 9999px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    background: var(--color-brick);
+    color: #fff6e6;
+    border: 2px solid var(--color-brick-dark);
+    box-shadow: 0 3px 0 var(--color-brick-dark);
+    transition: transform 0.08s, box-shadow 0.08s, background 0.15s;
+    cursor: pointer;
+  }
+  .btn:hover {
+    background: #c24f33;
+  }
+  .btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 var(--color-brick-dark);
+  }
+  .btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .btn-secondary {
+    background: var(--color-parchment-dark);
+    color: var(--color-wood-dark);
+    border-color: var(--color-wood);
+    box-shadow: 0 3px 0 var(--color-wood);
+  }
+  .btn-secondary:hover {
+    background: #f0deb4;
+  }
+
+  .btn-danger {
+    background: transparent;
+    color: var(--color-brick-dark);
+    border-color: var(--color-brick);
+    box-shadow: none;
+  }
+  .btn-danger:hover {
+    background: rgba(178, 68, 42, 0.1);
+  }
+
+  .input {
+    width: 100%;
+    padding: 0.55rem 0.75rem;
+    border-radius: 8px;
+    background: #fffaf0;
+    border: 2px solid var(--color-sand);
+    color: var(--color-ink);
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .input:focus {
+    border-color: var(--color-wheat);
+    box-shadow: 0 0 0 3px rgba(226, 174, 53, 0.3);
+  }
+
+  .label {
+    display: block;
+    margin-bottom: 0.3rem;
+    font-family: var(--font-display);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-wood);
+  }
+
+  .hex {
+    clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  }
+
+  /* Round number token, like the ones on the board. */
+  .token {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    background: radial-gradient(circle at 35% 30%, #fffaf0, #eedfbb);
+    border: 2px solid #c9ad74;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .link {
+    color: var(--color-brick-dark);
+    text-decoration: underline;
+    text-decoration-color: rgba(138, 50, 32, 0.35);
+    text-underline-offset: 3px;
+  }
+  .link:hover {
+    text-decoration-color: currentColor;
+  }
+
+  .table-ledger th {
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-wood);
+    font-weight: 700;
+  }
+  .table-ledger tbody tr {
+    border-top: 1px dashed rgba(110, 67, 37, 0.3);
+  }
+  .table-ledger tbody tr:hover {
+    background: rgba(226, 174, 53, 0.12);
+  }
+}

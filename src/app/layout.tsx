@@ -1,0 +1,26 @@
+import type { Metadata } from "next";
+import { Cinzel, Lora } from "next/font/google";
+import { Nav } from "@/components/nav";
+import "./globals.css";
+
+const cinzel = Cinzel({ variable: "--font-cinzel", subsets: ["latin"], weight: ["400", "700", "900"] });
+const lora = Lora({ variable: "--font-lora", subsets: ["latin"] });
+
+export const metadata: Metadata = {
+  title: { default: "Catan Leaderboard", template: "%s · Catan Leaderboard" },
+  description: "Who rules the island? Wins, games and stats for our Catan group.",
+};
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html lang="en" className={`${cinzel.variable} ${lora.variable} h-full antialiased`}>
+      <body className="flex min-h-full flex-col">
+        <Nav />
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">{children}</main>
+        <footer className="py-6 text-center font-display text-xs tracking-widest text-parchment/60">
+          MAY YOUR DICE ROLL EIGHTS
+        </footer>
+      </body>
+    </html>
+  );
+}
