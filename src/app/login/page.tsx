@@ -3,12 +3,13 @@ import { redirect } from "next/navigation";
 import { AuthForm } from "@/components/auth-form";
 import { AuthShell } from "@/components/auth-shell";
 import { getViewer } from "@/lib/data";
+import { safeNext } from "@/lib/safe-next";
 
 export const metadata: Metadata = { title: "Log in" };
 
 export default async function LoginPage(props: PageProps<"/login">) {
   const sp = await props.searchParams;
-  const next = typeof sp.next === "string" ? sp.next : undefined;
+  const next = typeof sp.next === "string" ? safeNext(sp.next) : undefined;
   if (await getViewer()) redirect(next ?? "/");
 
   return (

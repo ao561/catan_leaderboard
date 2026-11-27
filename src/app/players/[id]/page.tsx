@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getGames, getPlayers } from "@/lib/data";
+import { getGames, getPlayers, getViewer } from "@/lib/data";
 import { computeStats, filterGames, headToHead, pct } from "@/lib/stats";
 import { EXPANSIONS, type Expansion } from "@/lib/types";
 import { EmptyBoard, NumberToken, PlayerChip, PlayerHex } from "@/components/catan";
 import { GameCard } from "@/components/game-card";
 import { VpChart } from "@/components/vp-chart";
+import { GuestTools } from "@/components/guest-tools";
 
 export async function generateMetadata(props: PageProps<"/players/[id]">): Promise<Metadata> {
   const { id } = await props.params;
@@ -16,7 +17,7 @@ export async function generateMetadata(props: PageProps<"/players/[id]">): Promi
 
 export default async function PlayerPage(props: PageProps<"/players/[id]">) {
   const { id } = await props.params;
-  const [players, allGames] = await Promise.all([getPlayers(), getGames()]);
+  const [players, allGames, viewer] = await Promise.all([getPlayers(), getGames(), getViewer()]);
   const player = players.find((p) => p.id === id);
   if (!player) notFound();
 
@@ -61,6 +62,22 @@ export default async function PlayerPage(props: PageProps<"/players/[id]">) {
           <NumberToken value={me.largestArmy} label="Largest Army" />
         </div>
       </section>
+
+      {!player.user_id ? (
+        <section className="panel border-wheat p-5 sm:p-6">
+          <h2 className="panel-title mb-1 text-xl">Guest player</h2>
+          {viewer?.player ? (
+            <div className="mt-3">
+              <GuestTools guest={player} otherGuests={players.filter((p) => !p.user_id && p.id !== player.id)} />
+            </div>
+          ) : (
+            <p className="text-sm text-ink-soft">
+              {player.name} hasn&apos;t linked an account yet. If this is you, ask a friend who&apos;s signed up to
+              send you the claim link from this page.
+            </p>
+          )}
+        </section>
+      ) : null}
 
       {games.length === 0 ? (
         <section className="panel p-6">
