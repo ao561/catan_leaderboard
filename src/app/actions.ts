@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { safeNext } from "@/lib/safe-next";
 import { createClient } from "@/lib/supabase/server";
 import { isExpansion, PLAYER_COLORS, type Player, type PlayerColor } from "@/lib/types";
 
@@ -13,9 +14,6 @@ function friendlyError(error: { code?: string; message: string }) {
   return error.message;
 }
 
-function safeNext(next: unknown) {
-  return typeof next === "string" && next.startsWith("/") && !next.startsWith("//") ? next : "/";
-}
 
 function parseColor(value: unknown): PlayerColor {
   return PLAYER_COLORS.includes(value as PlayerColor) ? (value as PlayerColor) : "red";
@@ -42,12 +40,14 @@ export async function signup(_: FormState, formData: FormData): Promise<FormStat
   if (!email) return { error: "Enter an email address." };
   if (password.length < 8) return { error: "Password must be at least 8 characters." };
 
+  const nextParam = safeNext(formData.get("next"));
+  const next = nextParam === "/" ? "/onboarding" : nextParam;
   const origin = (await headers()).get("origin") ?? process.env.NEXT_PUBLIC_SITE_URL ?? "";
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
-    options: { emailRedirectTo: `${origin}/auth/confirm?next=/onboarding` },
+    options: { emailRedirectTo: `${origin}/auth/confirm?next=${encodeURIComponent(next)}` },
   });
   if (error) return { error: error.message };
 
@@ -56,7 +56,7 @@ export async function signup(_: FormState, formData: FormData): Promise<FormStat
   }
 
   revalidatePath("/", "layout");
-  redirect("/onboarding");
+  redirect(next);
 }
 
 export async function logout() {
@@ -89,6 +89,12 @@ export async function createMyPlayer(_: FormState, formData: FormData): Promise<
     if (error.code === "23505" && error.message.includes("user_id")) {
       return { error: "You already have a player." };
     }
+    if (error.code === "23505") {
+      return {
+        error:
+          "A player with that name already exists. If it's you, ask whoever added you for your claim link (it's on that player's page). Otherwise pick another name.",
+      };
+    }
     return { error: friendlyError(error) };
   }
 
@@ -96,15 +102,43 @@ export async function createMyPlayer(_: FormState, formData: FormData): Promise<
   redirect("/");
 }
 
-export async function claimPlayer(playerId: string): Promise<FormState> {
-  const { supabase, userId } = await requireUser();
-  if (!userId) redirect("/login?next=/onboarding");
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-  const { error } = await supabase.rpc("claim_player", { p_player_id: playerId });
+/** Returns the secret claim token for a guest, for sharing as a link. */
+export async function getClaimToken(playerId: string): Promise<{ token?: string; error?: string }> {
+  const { supabase, userId } = await requireUser();
+  if (!userId) return { error: "You must be logged in." };
+  if (!UUID_RE.test(playerId)) return { error: "Unknown player." };
+
+  const { data, error } = await supabase.rpc("get_claim_token", { p_player_id: playerId });
+  if (error) return { error: friendlyError(error) };
+  return { token: data as string };
+}
+
+/** Use a claim link: claims the guest, or merges it into your player. */
+export async function claimWithToken(token: string): Promise<FormState> {
+  const { supabase, userId } = await requireUser();
+  if (!userId) redirect(`/login?next=/claim/${token}`);
+  if (!UUID_RE.test(token)) return { error: "This claim link is invalid." };
+
+  const { data, error } = await supabase.rpc("claim_with_token", { p_token: token });
   if (error) return { error: friendlyError(error) };
 
   revalidatePath("/", "layout");
-  redirect(`/players/${playerId}`);
+  redirect(`/players/${data as string}`);
+}
+
+/** Merge one guest into another guest. */
+export async function mergeGuests(sourceId: string, targetId: string): Promise<FormState> {
+  const { supabase, userId } = await requireUser();
+  if (!userId) return { error: "You must be logged in." };
+  if (!UUID_RE.test(sourceId) || !UUID_RE.test(targetId)) return { error: "Pick a player to merge into." };
+
+  const { error } = await supabase.rpc("merge_guests", { p_source: sourceId, p_target: targetId });
+  if (error) return { error: friendlyError(error) };
+
+  revalidatePath("/", "layout");
+  redirect(`/players/${targetId}`);
 }
 
 export async function updateMyPlayer(_: FormState, formData: FormData): Promise<FormState> {

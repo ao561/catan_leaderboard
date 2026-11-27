@@ -58,7 +58,7 @@ export function AuthForm({ mode, next }: { mode: "login" | "signup"; next?: stri
         ) : (
           <>
             Already settled?{" "}
-            <Link href="/login" className="link">
+            <Link href={`/login${next ? `?next=${encodeURIComponent(next)}` : ""}`} className="link">
               Log in
             </Link>
           </>

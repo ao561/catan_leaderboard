@@ -1,13 +1,13 @@
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
+import { safeNext } from "@/lib/safe-next";
 import { createClient } from "@/lib/supabase/server";
 
 // Handles the link in Supabase's confirmation email (both the PKCE `code`
 // flow and the `token_hash` flow).
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url);
-  const nextParam = searchParams.get("next") ?? "/";
-  const next = nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : "/";
+  const next = safeNext(searchParams.get("next"));
 
   const supabase = await createClient();
   const code = searchParams.get("code");
