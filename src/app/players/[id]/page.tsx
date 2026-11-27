@@ -1,0 +1,155 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getGames, getPlayers } from "@/lib/data";
+import { computeStats, filterGames, headToHead, pct } from "@/lib/stats";
+import { EXPANSIONS, type Expansion } from "@/lib/types";
+import { EmptyBoard, NumberToken, PlayerChip, PlayerHex } from "@/components/catan";
+import { GameCard } from "@/components/game-card";
+import { VpChart } from "@/components/vp-chart";
+
+export async function generateMetadata(props: PageProps<"/players/[id]">): Promise<Metadata> {
+  const { id } = await props.params;
+  const player = (await getPlayers()).find((p) => p.id === id);
+  return { title: player?.name ?? "Player not found" };
+}
+
+export default async function PlayerPage(props: PageProps<"/players/[id]">) {
+  const { id } = await props.params;
+  const [players, allGames] = await Promise.all([getPlayers(), getGames()]);
+  const player = players.find((p) => p.id === id);
+  if (!player) notFound();
+
+  const games = filterGames(allGames, { playerId: id });
+  const stats = computeStats(players, allGames);
+  const me = stats.find((s) => s.player.id === id)!;
+  const rank = stats.filter((s) => s.games > 0).findIndex((s) => s.player.id === id) + 1;
+  const h2h = headToHead(id, players, allGames);
+
+  const byExpansion = (Object.keys(EXPANSIONS) as Expansion[])
+    .map((key) => {
+      const g = games.filter((x) => x.expansion === key);
+      const wins = g.filter((x) => x.winner_id === id).length;
+      return { key, games: g.length, wins };
+    })
+    .filter((r) => r.games > 0);
+
+  return (
+    <div className="space-y-6">
+      <section className="panel p-6 sm:p-8">
+        <div className="flex flex-col items-center gap-6 md:flex-row">
+          <PlayerHex player={player} size={104} />
+          <div className="text-center md:text-left">
+            {rank > 0 ? (
+              <p className="font-display text-sm font-bold tracking-[0.25em] text-brick">RANK #{rank}</p>
+            ) : null}
+            <h1 className="panel-title text-4xl">{player.name}</h1>
+            <p className="mt-1 text-sm text-ink-soft">
+              {player.user_id ? "Settler" : "Guest player (not yet claimed)"}
+              {me.lastPlayed ? ` · last played ${new Date(`${me.lastPlayed}T00:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}` : ""}
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-8 grid grid-cols-3 gap-y-6 sm:grid-cols-4 lg:grid-cols-7">
+          <NumberToken value={me.wins} label="Wins" hot />
+          <NumberToken value={me.games} label="Games" />
+          <NumberToken value={pct(me.winRate)} label="Win rate" size={76} />
+          <NumberToken value={me.avgVp.toFixed(1)} label="Avg VP" />
+          <NumberToken value={me.bestStreak} label="Best streak" />
+          <NumberToken value={me.longestRoad} label="Longest Road" />
+          <NumberToken value={me.largestArmy} label="Largest Army" />
+        </div>
+      </section>
+
+      {games.length === 0 ? (
+        <section className="panel p-6">
+          <EmptyBoard title="No games yet">
+            <p>{player.name} hasn&apos;t played a recorded game yet.</p>
+          </EmptyBoard>
+        </section>
+      ) : (
+        <>
+          <section className="panel p-5 sm:p-6">
+            <h2 className="panel-title mb-3 text-xl">Victory points per game</h2>
+            <VpChart playerId={id} games={games} />
+          </section>
+
+          <div className="grid gap-6 lg:grid-cols-2">
+            <section className="panel p-5 sm:p-6">
+              <h2 className="panel-title mb-3 text-xl">Head to head</h2>
+              <table className="table-ledger w-full text-left text-sm">
+                <thead>
+                  <tr>
+                    <th className="py-2">Opponent</th>
+                    <th className="py-2 text-right">Games</th>
+                    <th className="py-2 text-right">{player.name} wins</th>
+                    <th className="py-2 text-right">Their wins</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {h2h.map((r) => (
+                    <tr key={r.opponent.id}>
+                      <td className="py-2">
+                        <PlayerChip player={r.opponent} size={24} />
+                      </td>
+                      <td className="py-2 text-right tabular-nums">{r.games}</td>
+                      <td
+                        className={`py-2 text-right tabular-nums ${r.myWins > r.theirWins ? "font-bold text-forest" : ""}`}
+                      >
+                        {r.myWins}
+                      </td>
+                      <td
+                        className={`py-2 text-right tabular-nums ${r.theirWins > r.myWins ? "font-bold text-brick-dark" : ""}`}
+                      >
+                        {r.theirWins}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </section>
+
+            <section className="panel p-5 sm:p-6">
+              <h2 className="panel-title mb-3 text-xl">By expansion</h2>
+              <table className="table-ledger w-full text-left text-sm">
+                <thead>
+                  <tr>
+                    <th className="py-2">Expansion</th>
+                    <th className="py-2 text-right">Games</th>
+                    <th className="py-2 text-right">Wins</th>
+                    <th className="py-2 text-right">Win rate</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {byExpansion.map((r) => (
+                    <tr key={r.key}>
+                      <td className="py-2">{EXPANSIONS[r.key]}</td>
+                      <td className="py-2 text-right tabular-nums">{r.games}</td>
+                      <td className="py-2 text-right tabular-nums">{r.wins}</td>
+                      <td className="py-2 text-right tabular-nums">{pct(r.wins / r.games)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </section>
+          </div>
+
+          <section className="panel p-5 sm:p-6">
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="panel-title text-xl">Recent games</h2>
+              <Link href={`/games?player=${id}`} className="link text-sm">
+                All {games.length} games →
+              </Link>
+            </div>
+            <div className="grid gap-3 md:grid-cols-2">
+              {games.slice(0, 6).map((g) => (
+                <GameCard key={g.id} game={g} players={players} />
+              ))}
+            </div>
+          </section>
+        </>
+      )}
+    </div>
+  );
+}
