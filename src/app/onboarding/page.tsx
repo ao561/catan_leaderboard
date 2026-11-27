@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getViewer } from "@/lib/data";
+import { safeNext } from "@/lib/safe-next";
 import { CreatePlayerForm } from "@/components/onboarding-forms";
 
 export const metadata: Metadata = { title: "Choose your player" };
 
-export default async function OnboardingPage() {
+export default async function OnboardingPage(props: PageProps<"/onboarding">) {
+  const sp = await props.searchParams;
+  const next = safeNext(sp.next);
   const viewer = await getViewer();
-  if (!viewer) redirect("/login?next=/onboarding");
-  if (viewer.player) redirect("/profile");
+  if (!viewer) redirect(`/login?next=${encodeURIComponent(`/onboarding${next !== "/" ? `?next=${next}` : ""}`)}`);
+  if (viewer.player) redirect(next !== "/" ? next : "/profile");
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
@@ -27,7 +30,7 @@ export default async function OnboardingPage() {
 
       <section className="panel p-6">
         <h2 className="panel-title mb-4 text-xl">Start fresh</h2>
-        <CreatePlayerForm />
+        <CreatePlayerForm next={next} />
       </section>
     </div>
   );

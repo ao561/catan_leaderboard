@@ -14,7 +14,6 @@ function friendlyError(error: { code?: string; message: string }) {
   return error.message;
 }
 
-
 function parseColor(value: unknown): PlayerColor {
   return PLAYER_COLORS.includes(value as PlayerColor) ? (value as PlayerColor) : "red";
 }
@@ -40,8 +39,14 @@ export async function signup(_: FormState, formData: FormData): Promise<FormStat
   if (!email) return { error: "Enter an email address." };
   if (password.length < 8) return { error: "Password must be at least 8 characters." };
 
+  // New accounts have no player yet: send them to onboarding, then on to `next`.
   const nextParam = safeNext(formData.get("next"));
-  const next = nextParam === "/" ? "/onboarding" : nextParam;
+  const next =
+    nextParam === "/" || nextParam.startsWith("/claim/")
+      ? nextParam === "/"
+        ? "/onboarding"
+        : nextParam
+      : `/onboarding?next=${encodeURIComponent(nextParam)}`;
   const origin = (await headers()).get("origin") ?? process.env.NEXT_PUBLIC_SITE_URL ?? "";
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
@@ -99,7 +104,7 @@ export async function createMyPlayer(_: FormState, formData: FormData): Promise<
   }
 
   revalidatePath("/", "layout");
-  redirect("/");
+  redirect(safeNext(formData.get("next")));
 }
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -232,4 +237,75 @@ export async function deleteGame(gameId: string): Promise<{ error?: string }> {
 
   revalidatePath("/", "layout");
   redirect("/games");
+}
+
+// ---------- Live games ----------
+
+export async function startLiveGame(_: FormState, formData: FormData): Promise<FormState> {
+  const { supabase, userId } = await requireUser();
+  if (!userId) redirect("/login?next=/live/new");
+
+  const expansion = String(formData.get("expansion") ?? "base");
+  if (!isExpansion(expansion)) return { error: "Pick an expansion." };
+  const location = String(formData.get("location") ?? "").slice(0, 80);
+
+  const { data, error } = await supabase.rpc("start_live_game", { p_expansion: expansion, p_location: location });
+  if (error) return { error: friendlyError(error) };
+
+  revalidatePath("/", "layout");
+  redirect(`/live/${data as string}`);
+}
+
+async function liveRpc(fn: string, args: Record<string, unknown>, liveId: string): Promise<{ error?: string }> {
+  const { supabase, userId } = await requireUser();
+  if (!userId) redirect(`/login?next=/live/${liveId}`);
+  if (!UUID_RE.test(liveId)) return { error: "Unknown game." };
+
+  const { error } = await supabase.rpc(fn, args);
+  if (error) return { error: friendlyError(error) };
+  revalidatePath("/", "layout");
+  return {};
+}
+
+export async function joinLiveGame(liveId: string) {
+  return liveRpc("join_live_game", { p_id: liveId }, liveId);
+}
+
+export async function leaveLiveGame(liveId: string) {
+  return liveRpc("leave_live_game", { p_id: liveId }, liveId);
+}
+
+export async function removeLivePlayer(liveId: string, playerId: string) {
+  if (!UUID_RE.test(playerId)) return { error: "Unknown player." };
+  return liveRpc("remove_live_player", { p_id: liveId, p_player_id: playerId }, liveId);
+}
+
+export async function cancelLiveGame(liveId: string): Promise<{ error?: string }> {
+  const res = await liveRpc("cancel_live_game", { p_id: liveId }, liveId);
+  if (res.error) return res;
+  redirect("/");
+}
+
+export async function finishLiveGame(liveId: string, input: GameInput): Promise<{ error?: string }> {
+  const { supabase, userId } = await requireUser();
+  if (!userId) return { error: "You must be logged in." };
+  if (!UUID_RE.test(liveId)) return { error: "Unknown game." };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(input.playedOn)) return { error: "Pick a valid date." };
+  if (!isExpansion(input.expansion)) return { error: "Pick an expansion." };
+
+  const { data, error } = await supabase.rpc("finish_live_game", {
+    p_id: liveId,
+    p_played_on: input.playedOn,
+    p_location: input.location,
+    p_notes: input.notes,
+    p_expansion: input.expansion,
+    p_winner_id: input.winnerId,
+    p_longest_road_id: input.longestRoadId,
+    p_largest_army_id: input.largestArmyId,
+    p_players: input.players.map((p) => ({ player_id: p.playerId, victory_points: p.victoryPoints })),
+  });
+  if (error) return { error: friendlyError(error) };
+
+  revalidatePath("/", "layout");
+  redirect(`/games/${data as string}`);
 }

@@ -22,8 +22,8 @@ export async function Nav() {
           <Link href="/games" className="rounded-full px-3 py-1.5 hover:bg-wood-dark">
             Games
           </Link>
-          <Link href="/games/new" className="btn ml-1 !px-4 !py-1.5 text-sm">
-            + Record game
+          <Link href="/live/new" className="btn ml-1 !px-4 !py-1.5 text-sm">
+            + Start game
           </Link>
           {viewer ? (
             viewer.player ? (

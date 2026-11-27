@@ -51,3 +51,14 @@ export type Game = {
   updated_at: string;
   game_players: GamePlayer[];
 };
+
+export type LiveGame = {
+  id: string;
+  expansion: Expansion;
+  location: string | null;
+  created_by: string | null;
+  started_at: string;
+  finished_game_id: string | null;
+  finished_at: string | null;
+  live_game_players: { player_id: string; joined_at: string }[];
+};
