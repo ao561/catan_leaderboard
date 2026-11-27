@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { createGuestPlayer, saveGame, type GameInput } from "@/app/actions";
+import { createGuestPlayer, finishLiveGame, saveGame, type GameInput } from "@/app/actions";
 import { EXPANSIONS, PLAYER_COLORS, COLOR_HEX, type Expansion, type Player, type PlayerColor } from "@/lib/types";
 import { CityIcon, KnightIcon, PlayerHex, RoadIcon } from "@/components/catan";
 
@@ -19,7 +19,17 @@ export type GameFormInitial = {
   rows: Row[];
 };
 
-export function GameForm({ players: initialPlayers, initial }: { players: Player[]; initial: GameFormInitial }) {
+export function GameForm({
+  players: initialPlayers,
+  initial,
+  liveGameId,
+}: {
+  players: Player[];
+  initial: GameFormInitial;
+  /** When set, this form finishes a live game: the player list is fixed to whoever joined. */
+  liveGameId?: string;
+}) {
+  const live = !!liveGameId;
   const [players, setPlayers] = useState(initialPlayers);
   const [rows, setRows] = useState<Row[]>(initial.rows);
   const [playedOn, setPlayedOn] = useState(initial.playedOn);
@@ -107,7 +117,7 @@ export function GameForm({ players: initialPlayers, initial }: { players: Player
       players: rows.map((r) => ({ playerId: r.playerId, victoryPoints: Number(r.vp) })),
     };
     startTransition(async () => {
-      const res = await saveGame(input);
+      const res = liveGameId ? await finishLiveGame(liveGameId, input) : await saveGame(input);
       if (res?.error) setError(res.error);
     });
   }
@@ -247,22 +257,24 @@ export function GameForm({ players: initialPlayers, initial }: { players: Player
                   >
                     <KnightIcon className="h-4 w-4" />
                   </button>
-                  <button
-                    type="button"
-                    title="Remove"
-                    aria-label={`Remove ${p.name}`}
-                    onClick={() => updateRows(rows.filter((r) => r.playerId !== row.playerId))}
-                    className="flex h-9 w-9 items-center justify-center rounded-full text-xl text-ink-soft/60 hover:bg-brick/10 hover:text-brick"
-                  >
-                    ×
-                  </button>
+                  {live ? null : (
+                    <button
+                      type="button"
+                      title="Remove"
+                      aria-label={`Remove ${p.name}`}
+                      onClick={() => updateRows(rows.filter((r) => r.playerId !== row.playerId))}
+                      className="flex h-9 w-9 items-center justify-center rounded-full text-xl text-ink-soft/60 hover:bg-brick/10 hover:text-brick"
+                    >
+                      ×
+                    </button>
+                  )}
                 </div>
               </li>
             );
           })}
         </ul>
 
-        {rows.length < 8 ? (
+        {!live && rows.length < 8 ? (
           <div className="mt-3 flex flex-wrap items-center gap-2">
             {available.length > 0 ? (
               <select
@@ -286,7 +298,7 @@ export function GameForm({ players: initialPlayers, initial }: { players: Player
           </div>
         ) : null}
 
-        {showNew ? (
+        {!live && showNew ? (
           <div className="mt-3 flex flex-wrap items-end gap-3 rounded-xl border-2 border-dashed border-sand p-3">
             <div className="flex-1">
               <label className="label" htmlFor="new_name">
@@ -348,7 +360,7 @@ export function GameForm({ players: initialPlayers, initial }: { players: Player
       ) : null}
 
       <button type="submit" className="btn w-full sm:w-auto" disabled={pending}>
-        {pending ? "Recording…" : initial.id ? "Save changes" : "Record game"}
+        {pending ? "Recording…" : live ? "Finish game" : initial.id ? "Save changes" : "Record game"}
       </button>
     </form>
   );

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getGames, getPlayers } from "@/lib/data";
+import { getActiveLiveGames, getGames, getPlayers, getViewer } from "@/lib/data";
 import { computeStats, filterGames, pct } from "@/lib/stats";
 import { EXPANSIONS, isExpansion } from "@/lib/types";
 import {
@@ -14,12 +14,19 @@ import {
 } from "@/components/catan";
 import { ExpansionFilter } from "@/components/filter-chips";
 import { GameCard } from "@/components/game-card";
+import { LiveDot, LiveGameCard } from "@/components/live-game-card";
+import { AutoRefresh } from "@/components/auto-refresh";
 
 export default async function LeaderboardPage(props: PageProps<"/">) {
   const sp = await props.searchParams;
   const expansion = isExpansion(sp.expansion) ? sp.expansion : null;
 
-  const [players, allGames] = await Promise.all([getPlayers(), getGames()]);
+  const [players, allGames, liveGames, viewer] = await Promise.all([
+    getPlayers(),
+    getGames(),
+    getActiveLiveGames(),
+    getViewer(),
+  ]);
   const games = filterGames(allGames, { expansion });
   const stats = computeStats(players, games).filter((s) => s.games > 0);
   const podium = stats.slice(0, 3);
@@ -47,6 +54,25 @@ export default async function LeaderboardPage(props: PageProps<"/">) {
         </div>
       </section>
 
+      {liveGames.length > 0 ? (
+        <section className="panel p-4 sm:p-6">
+          <AutoRefresh seconds={15} />
+          <h2 className="panel-title mb-4 flex items-center gap-2.5 text-2xl">
+            <LiveDot /> Live games
+          </h2>
+          <div className="grid gap-3 md:grid-cols-2">
+            {liveGames.map((g) => (
+              <LiveGameCard
+                key={g.id}
+                game={g}
+                players={players}
+                isMine={!!viewer?.player && g.live_game_players.some((p) => p.player_id === viewer.player!.id)}
+              />
+            ))}
+          </div>
+        </section>
+      ) : null}
+
       <ExpansionFilter basePath="/" active={expansion} />
 
       {stats.length === 0 ? (
@@ -54,10 +80,14 @@ export default async function LeaderboardPage(props: PageProps<"/">) {
           <EmptyBoard title={expansion ? `No ${EXPANSIONS[expansion]} games yet` : "The board is empty"}>
             <p>
               No games have been recorded yet.{" "}
-              <Link href="/games/new" className="link">
-                Record the first one
+              <Link href="/live/new" className="link">
+                Start a game
               </Link>{" "}
-              and claim your place in history.
+              or{" "}
+              <Link href="/games/new" className="link">
+                record one you&apos;ve already played
+              </Link>
+              .
             </p>
           </EmptyBoard>
         </section>

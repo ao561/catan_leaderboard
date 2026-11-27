@@ -35,9 +35,14 @@ export default async function GamesPage(props: PageProps<"/games">) {
             {games.length} {games.length === 1 ? "game" : "games"} recorded
           </p>
         </div>
-        <Link href="/games/new" className="btn">
-          + Record game
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/games/new" className="btn btn-secondary">
+            Record a past game
+          </Link>
+          <Link href="/live/new" className="btn">
+            + Start game
+          </Link>
+        </div>
       </div>
 
       <div className="space-y-3">
