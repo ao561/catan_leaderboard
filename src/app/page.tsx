@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getActiveLiveGames, getGames, getPlayers, getViewer } from "@/lib/data";
 import { computeStats, filterGames, pct } from "@/lib/stats";
-import { computeElo } from "@/lib/elo";
+import { computeElo, isProvisional } from "@/lib/elo";
 import { EXPANSIONS, isExpansion } from "@/lib/types";
 import {
   CityIcon,
@@ -200,7 +200,17 @@ export default async function LeaderboardPage(props: PageProps<"/">) {
                     <tr key={s.player.id}>
                       <td className="py-2.5 pr-2 font-display font-bold text-wood">{i + 1}</td>
                       <td className="py-2.5 pr-2">
-                        <PlayerChip player={s.player} bold={i === 0} />
+                        <span className="inline-flex items-center gap-2">
+                          <PlayerChip player={s.player} bold={i === 0} />
+                          {isProvisional(elo.gamesPlayed.get(s.player.id) ?? 0) ? (
+                            <span
+                              className="rounded-full border border-sand px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide text-ink-soft"
+                              title="Fewer than 10 games: rating still settling"
+                            >
+                              provisional
+                            </span>
+                          ) : null}
+                        </span>
                       </td>
                       <td
                         className={`py-2.5 pr-2 text-right tabular-nums ${rank === "rating" ? "font-display text-lg font-bold text-wood-dark" : ""}`}

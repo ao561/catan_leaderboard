@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { canEditGame, getGame, getGames, getPlayers, getViewer } from "@/lib/data";
 import { formatDate, standings } from "@/lib/stats";
 import { computeElo, formatDelta } from "@/lib/elo";
+import { RatingBreakdown } from "@/components/rating-breakdown";
 import { EXPANSIONS } from "@/lib/types";
 import {
   CalendarIcon,
@@ -25,7 +26,9 @@ export async function generateMetadata(props: PageProps<"/games/[id]">): Promise
 export default async function GamePage(props: PageProps<"/games/[id]">) {
   const { id } = await props.params;
   const [game, players, viewer, allGames] = await Promise.all([getGame(id), getPlayers(), getViewer(), getGames()]);
-  const ratingChange = computeElo(allGames, players).deltas.get(id);
+  const elo = computeElo(allGames, players);
+  const ratingChange = elo.deltas.get(id);
+  const ratingBreakdown = elo.breakdown.get(id);
   if (!game) notFound();
 
   const byId = new Map(players.map((p) => [p.id, p]));
@@ -126,6 +129,10 @@ export default async function GamePage(props: PageProps<"/games/[id]">) {
               );
             })}
           </ol>
+
+          {ratingBreakdown ? (
+            <RatingBreakdown outcome={ratingBreakdown} players={byId} order={rows.map((gp) => gp.player_id)} />
+          ) : null}
 
           {game.notes ? (
             <div className="mt-6">
