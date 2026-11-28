@@ -7,6 +7,8 @@ import { EXPANSIONS, type Expansion } from "@/lib/types";
 import { EmptyBoard, NumberToken, PlayerChip, PlayerHex } from "@/components/catan";
 import { GameCard } from "@/components/game-card";
 import { VpChart } from "@/components/vp-chart";
+import { RatingChart } from "@/components/rating-chart";
+import { computeElo, ELO_START } from "@/lib/elo";
 import { GuestTools } from "@/components/guest-tools";
 
 export async function generateMetadata(props: PageProps<"/players/[id]">): Promise<Metadata> {
@@ -23,6 +25,10 @@ export default async function PlayerPage(props: PageProps<"/players/[id]">) {
 
   const games = filterGames(allGames, { playerId: id });
   const stats = computeStats(players, allGames);
+  const elo = computeElo(allGames, players);
+  const rating = Math.round(elo.rating.get(id) ?? ELO_START);
+  const peakRating = Math.round(elo.peak.get(id) ?? ELO_START);
+  const ratingRank = [...elo.rating.entries()].sort((a, b) => b[1] - a[1]).findIndex(([pid]) => pid === id) + 1;
   const me = stats.find((s) => s.player.id === id)!;
   const rank = stats.filter((s) => s.games > 0).findIndex((s) => s.player.id === id) + 1;
   const h2h = headToHead(id, players, allGames);
@@ -47,13 +53,16 @@ export default async function PlayerPage(props: PageProps<"/players/[id]">) {
             <h1 className="panel-title text-4xl">{player.name}</h1>
             <p className="mt-1 text-sm text-ink-soft">
               {player.user_id ? "Settler" : "Guest player (not yet claimed)"}
-              {me.lastPlayed ? ` · last played ${new Date(`${me.lastPlayed}T00:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}` : ""}
+              {me.lastPlayed
+                ? ` · last played ${new Date(`${me.lastPlayed}T00:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}`
+                : ""}
             </p>
           </div>
         </div>
 
-        <div className="mt-8 grid grid-cols-3 gap-y-6 sm:grid-cols-4 lg:grid-cols-7">
-          <NumberToken value={me.wins} label="Wins" hot />
+        <div className="mt-8 grid grid-cols-3 gap-y-6 sm:grid-cols-4 lg:grid-cols-8">
+          <NumberToken value={rating} label={ratingRank ? `Rating · #${ratingRank}` : "Rating"} hot />
+          <NumberToken value={me.wins} label="Wins" />
           <NumberToken value={me.games} label="Games" />
           <NumberToken value={pct(me.winRate)} label="Win rate" size={76} />
           <NumberToken value={me.avgVp.toFixed(1)} label="Avg VP" />
@@ -72,8 +81,8 @@ export default async function PlayerPage(props: PageProps<"/players/[id]">) {
             </div>
           ) : (
             <p className="text-sm text-ink-soft">
-              {player.name} hasn&apos;t linked an account yet. If this is you, ask a friend who&apos;s signed up to
-              send you the claim link from this page.
+              {player.name} hasn&apos;t linked an account yet. If this is you, ask a friend who&apos;s signed up to send
+              you the claim link from this page.
             </p>
           )}
         </section>
@@ -87,6 +96,16 @@ export default async function PlayerPage(props: PageProps<"/players/[id]">) {
         </section>
       ) : (
         <>
+          <section className="panel p-5 sm:p-6">
+            <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="panel-title text-xl">Rating over time</h2>
+              <span className="text-sm text-ink-soft">
+                Peak <b className="text-ink">{peakRating}</b> · everyone starts at {ELO_START}
+              </span>
+            </div>
+            <RatingChart history={elo.history.get(id) ?? []} />
+          </section>
+
           <section className="panel p-5 sm:p-6">
             <h2 className="panel-title mb-3 text-xl">Victory points per game</h2>
             <VpChart playerId={id} games={games} />

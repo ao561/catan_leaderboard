@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { canEditGame, getGame, getPlayers, getViewer } from "@/lib/data";
+import { canEditGame, getGame, getGames, getPlayers, getViewer } from "@/lib/data";
 import { formatDate, standings } from "@/lib/stats";
+import { computeElo, formatDelta } from "@/lib/elo";
 import { EXPANSIONS } from "@/lib/types";
 import {
   CalendarIcon,
@@ -23,7 +24,8 @@ export async function generateMetadata(props: PageProps<"/games/[id]">): Promise
 
 export default async function GamePage(props: PageProps<"/games/[id]">) {
   const { id } = await props.params;
-  const [game, players, viewer] = await Promise.all([getGame(id), getPlayers(), getViewer()]);
+  const [game, players, viewer, allGames] = await Promise.all([getGame(id), getPlayers(), getViewer(), getGames()]);
+  const ratingChange = computeElo(allGames, players).deltas.get(id);
   if (!game) notFound();
 
   const byId = new Map(players.map((p) => [p.id, p]));
@@ -34,7 +36,10 @@ export default async function GamePage(props: PageProps<"/games/[id]">) {
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <Link href="/games" className="font-display text-sm font-bold tracking-wide text-parchment/80 hover:text-parchment">
+      <Link
+        href="/games"
+        className="font-display text-sm font-bold tracking-wide text-parchment/80 hover:text-parchment"
+      >
         ← All games
       </Link>
 
@@ -100,6 +105,20 @@ export default async function GamePage(props: PageProps<"/games/[id]">) {
                       </span>
                     ) : null}
                   </span>
+                  {ratingChange?.has(p.id) ? (
+                    <span
+                      title="Rating change from this game"
+                      className={`w-11 text-right font-display text-sm font-bold tabular-nums ${
+                        ratingChange.get(p.id)! > 0.5
+                          ? "text-forest"
+                          : ratingChange.get(p.id)! < -0.5
+                            ? "text-brick-dark"
+                            : "text-ink-soft"
+                      }`}
+                    >
+                      {formatDelta(ratingChange.get(p.id)!)}
+                    </span>
+                  ) : null}
                   <span className="token h-11 w-11 text-lg" title="Victory points">
                     <span className={isWinner ? "text-brick" : ""}>{gp.victory_points}</span>
                   </span>
