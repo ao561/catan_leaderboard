@@ -77,7 +77,7 @@ export default async function LiveGamePage(props: PageProps<"/live/[id]">) {
             <h2 className="panel-title mb-2 text-lg">Invite players</h2>
             <ShareLink path={`/live/${game.id}`} title="Join my Catan game" />
             <p className="mt-2 text-xs text-ink-soft">
-              Anyone with an account can join from this link, or from the Live games list on the leaderboard.
+              Anyone with an account can join from this link, or from Live games on the Games page.
             </p>
           </div>
 

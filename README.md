@@ -4,7 +4,7 @@ Track wins, games played and per-player stats for your Catan group.
 
 - **Leaderboard** with podium, win rate, average VP, Longest Road / Largest Army counts, filterable by expansion
 - **Live games**: start a game, share the link, and friends join with their accounts. It shows under Live games on
-  the leaderboard until someone at the table enters the final scores, which turns it into a normal recorded game.
+  the Games page until someone at the table enters the final scores, which turns it into a normal recorded game.
 - **Elo ratings**: a normalised, margin-weighted pairwise Elo (see [How ratings work](#how-ratings-work)), shown
   on the leaderboard, game pages (with a pair-by-pair breakdown) and player pages.
 - **Game log** with per-game pages: date, location, expansion, notes, VP per player, Longest Road / Largest Army
