@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { canEditGame, getGame, getGames, getPlayers, getViewer } from "@/lib/data";
 import { formatDate, standings } from "@/lib/stats";
-import { computeElo, formatDelta } from "@/lib/elo";
+import { computeElo, formatDelta, winChances } from "@/lib/elo";
 import { RatingBreakdown } from "@/components/rating-breakdown";
 import { EXPANSIONS } from "@/lib/types";
 import {
@@ -29,6 +29,24 @@ export default async function GamePage(props: PageProps<"/games/[id]">) {
   const elo = computeElo(allGames, players);
   const ratingChange = elo.deltas.get(id);
   const ratingBreakdown = elo.breakdown.get(id);
+  // Who was favoured going in, from ratings before this game.
+  const pregame = ratingBreakdown
+    ? (() => {
+        const chances = winChances(ratingBreakdown.map((o) => o.oldElo));
+        const spread =
+          Math.max(...ratingBreakdown.map((o) => o.oldElo)) - Math.min(...ratingBreakdown.map((o) => o.oldElo));
+        if (spread < 1) return null; // everyone started level
+        const fav = chances.indexOf(Math.max(...chances));
+        const win = ratingBreakdown.findIndex((o) => o.id === game?.winner_id);
+        if (win < 0) return null;
+        return {
+          favourite: ratingBreakdown[fav].id,
+          favouriteChance: chances[fav],
+          winnerChance: chances[win],
+          upset: chances[win] < chances[fav] - 1e-9,
+        };
+      })()
+    : null;
   if (!game) notFound();
 
   const byId = new Map(players.map((p) => [p.id, p]));
@@ -78,6 +96,25 @@ export default async function GamePage(props: PageProps<"/games/[id]">) {
 
         <div className="p-5 sm:p-8">
           <h2 className="panel-title mb-3 text-xl">Final standings</h2>
+          {pregame
+            ? (() => {
+                const won = winner?.name ?? "The winner";
+                const fav = byId.get(pregame.favourite)?.name ?? "Someone else";
+                const w = Math.round(pregame.winnerChance * 100);
+                const f = Math.round(pregame.favouriteChance * 100);
+                // Only call it an upset when the winner was clearly less likely, not just a point or two behind.
+                const bigUpset = pregame.upset && f - w >= 5;
+                return (
+                  <p className={`-mt-1 mb-3 text-sm ${bigUpset ? "font-semibold text-brick-dark" : "text-ink-soft"}`}>
+                    {!pregame.upset
+                      ? `${won} was the favourite going in (${w}%).`
+                      : bigUpset
+                        ? `Upset! ${won} won with a ${w}% chance. ${fav} was the favourite at ${f}%.`
+                        : `${won} won with a ${w}% chance. ${fav} was the slight favourite at ${f}%.`}
+                  </p>
+                );
+              })()
+            : null}
           <ol className="space-y-2">
             {rows.map((gp, i) => {
               const p = byId.get(gp.player_id);

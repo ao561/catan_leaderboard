@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { canManageLiveGame, getLiveGame, getPlayers, getViewer } from "@/lib/data";
+import { canManageLiveGame, getGames, getLiveGame, getPlayers, getViewer } from "@/lib/data";
+import { computeElo, ELO, isProvisional, winChances } from "@/lib/elo";
 import { timeAgo } from "@/lib/time";
 import { EXPANSIONS } from "@/lib/types";
 import { ExpansionBadge, PinIcon, PlayerHex, ResourceStrip } from "@/components/catan";
@@ -9,12 +10,33 @@ import { LiveUpdates } from "@/components/live-updates";
 import { LiveActions, RemovePlayerButton } from "@/components/live-actions";
 import { LiveDot } from "@/components/live-game-card";
 import { ShareLink } from "@/components/share-link";
+import { WinChances } from "@/components/win-chances";
 
-export const metadata: Metadata = { title: "Live game" };
+export async function generateMetadata(props: PageProps<"/live/[id]">): Promise<Metadata> {
+  const { id } = await props.params;
+  const [game, players] = await Promise.all([getLiveGame(id), getPlayers()]);
+  if (!game) return { title: "Game not found", description: "This game was cancelled, or the link is wrong." };
+
+  const host = players.find((p) => p.user_id && p.user_id === game.created_by)?.name;
+  const names = game.live_game_players.map((lp) => players.find((p) => p.id === lp.player_id)?.name).filter(Boolean);
+  const title = host ? `${host}'s game` : "Live game";
+  const description = game.finished_game_id
+    ? "This game has finished. Tap to see the result."
+    : `${[EXPANSIONS[game.expansion], game.location, `${names.length} at the table: ${names.join(", ")}`]
+        .filter(Boolean)
+        .join(" · ")}. Tap to join with your account.`;
+  const ogTitle = game.finished_game_id ? `${title} (finished)` : `Join ${title}`;
+  return {
+    title,
+    description,
+    openGraph: { siteName: "Catan Leaderboard", type: "website", title: ogTitle, description },
+    twitter: { card: "summary_large_image", title: ogTitle, description },
+  };
+}
 
 export default async function LiveGamePage(props: PageProps<"/live/[id]">) {
   const { id } = await props.params;
-  const [game, players, viewer] = await Promise.all([getLiveGame(id), getPlayers(), getViewer()]);
+  const [game, players, viewer, allGames] = await Promise.all([getLiveGame(id), getPlayers(), getViewer(), getGames()]);
 
   if (!game) {
     return (
@@ -39,6 +61,16 @@ export default async function LiveGamePage(props: PageProps<"/live/[id]">) {
   const inGame = !!me && joined.some((p) => p.id === me.id);
   const canManage = canManageLiveGame(game, viewer);
 
+  const elo = computeElo(allGames, players);
+  const ratings = joined.map((p) => elo.rating.get(p.id) ?? ELO.initial);
+  const chances = winChances(ratings);
+  const winChanceEntries = joined.map((p, i) => ({
+    player: p,
+    chance: chances[i],
+    rating: ratings[i],
+    provisional: isProvisional(elo.gamesPlayed.get(p.id) ?? 0),
+  }));
+
   const viewerState = !viewer
     ? "anon"
     : !me
@@ -58,9 +90,7 @@ export default async function LiveGamePage(props: PageProps<"/live/[id]">) {
           <span className="inline-flex items-center gap-2 font-display text-sm font-bold tracking-[0.25em] text-brick">
             <LiveDot /> GAME IN PROGRESS
           </span>
-          <h1 className="panel-title text-3xl sm:text-4xl">
-            {host ? `${host.name}'s game` : "Live game"}
-          </h1>
+          <h1 className="panel-title text-3xl sm:text-4xl">{host ? `${host.name}'s game` : "Live game"}</h1>
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm text-ink-soft">
             <span>Started {timeAgo(game.started_at)}</span>
             {game.location ? (
@@ -101,6 +131,12 @@ export default async function LiveGamePage(props: PageProps<"/live/[id]">) {
               ))}
             </ul>
           </div>
+
+          {winChanceEntries.length >= 2 ? (
+            <div className="border-t border-dashed border-wood/30 pt-5">
+              <WinChances entries={winChanceEntries} />
+            </div>
+          ) : null}
 
           <div className="border-t border-dashed border-wood/30 pt-5">
             <LiveActions
