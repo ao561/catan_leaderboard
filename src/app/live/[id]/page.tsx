@@ -15,7 +15,10 @@ import { WinChances } from "@/components/win-chances";
 export async function generateMetadata(props: PageProps<"/live/[id]">): Promise<Metadata> {
   const { id } = await props.params;
   const [game, players] = await Promise.all([getLiveGame(id), getPlayers()]);
-  if (!game) return { title: "Game not found", description: "This game was cancelled, or the link is wrong." };
+  if (!game) {
+    const notRunning = { title: "This game isn't running", description: "It was cancelled, or the link is wrong." };
+    return { ...notRunning, openGraph: { siteName: "Catan Leaderboard", type: "website", ...notRunning } };
+  }
 
   const host = players.find((p) => p.user_id && p.user_id === game.created_by)?.name;
   const names = game.live_game_players.map((lp) => players.find((p) => p.id === lp.player_id)?.name).filter(Boolean);
