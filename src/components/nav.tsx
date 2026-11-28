@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { getViewer } from "@/lib/data";
+import { getActiveLiveGames, getViewer } from "@/lib/data";
 import { PlayerHex, SettlementIcon } from "@/components/catan";
+import { LiveGamesDot } from "@/components/live-games-dot";
 
 export async function Nav() {
-  const viewer = await getViewer();
+  const [viewer, liveGames] = await Promise.all([getViewer(), getActiveLiveGames()]);
 
   return (
     <header className="border-b-4 border-wood-dark bg-wood pt-[env(safe-area-inset-top)] shadow-lg">
@@ -20,7 +21,11 @@ export async function Nav() {
             Leaderboard
           </Link>
           <Link href="/games" className="rounded-full px-3 py-1.5 hover:bg-wood-dark">
-            Games
+            <span className="relative">
+              Games
+              {/* Remount when the server's count changes so a refresh resyncs it. */}
+              <LiveGamesDot key={liveGames.length} initialCount={liveGames.length} />
+            </span>
           </Link>
           <Link href="/live/new" className="btn ml-1 !px-4 !py-1.5 text-sm">
             + Start game
