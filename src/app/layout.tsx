@@ -39,10 +39,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${cinzel.variable} ${lora.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <Nav />
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">{children}</main>
-        <footer className="pt-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-center font-display text-xs tracking-widest text-parchment/60">
-          MAY YOUR DICE ROLL EIGHTS
-        </footer>
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-8 pb-[calc(2.5rem+env(safe-area-inset-bottom))]">
+          {children}
+        </main>
         <InstallHint />
       </body>
     </html>
