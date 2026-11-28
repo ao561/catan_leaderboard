@@ -8,6 +8,7 @@ import { EXPANSIONS } from "@/lib/types";
 import { ExpansionBadge, PinIcon, PlayerHex, ResourceStrip } from "@/components/catan";
 import { LiveUpdates } from "@/components/live-updates";
 import { LiveActions, RemovePlayerButton } from "@/components/live-actions";
+import { AddLivePlayer } from "@/components/add-live-player";
 import { LiveDot } from "@/components/live-game-card";
 import { ShareLink } from "@/components/share-link";
 import { WinChances } from "@/components/win-chances";
@@ -110,7 +111,8 @@ export default async function LiveGamePage(props: PageProps<"/live/[id]">) {
             <h2 className="panel-title mb-2 text-lg">Invite players</h2>
             <ShareLink path={`/live/${game.id}`} title="Join my Catan game" />
             <p className="mt-2 text-xs text-ink-soft">
-              Anyone with an account can join from this link, or from Live games on the Games page.
+              Anyone with an account can join from this link or from Live games on the Games page, or be added below by
+              someone in the game.
             </p>
           </div>
 
@@ -133,6 +135,12 @@ export default async function LiveGamePage(props: PageProps<"/live/[id]">) {
                 </li>
               ))}
             </ul>
+            {canManage && joined.length < 8 ? (
+              <AddLivePlayer
+                liveId={game.id}
+                candidates={players.filter((p) => p.user_id && !joined.some((q) => q.id === p.id))}
+              />
+            ) : null}
           </div>
 
           {winChanceEntries.length >= 2 ? (

@@ -295,11 +295,21 @@ export async function startLiveGame(_: FormState, formData: FormData): Promise<F
   if (!isExpansion(expansion)) return { error: "Pick an expansion." };
   const location = String(formData.get("location") ?? "").slice(0, 80);
 
+  const others = [...new Set(formData.getAll("player").map(String))].filter((id) => UUID_RE.test(id)).slice(0, 7);
+
   const { data, error } = await supabase.rpc("start_live_game", { p_expansion: expansion, p_location: location });
   if (error) return { error: friendlyError(error) };
+  const liveId = data as string;
+
+  // Add the players picked on the start page. If one can't be added, the lobby
+  // still opens: it shows who's in, and they can be added again from there.
+  for (const playerId of others) {
+    const { error: addError } = await supabase.rpc("add_live_player", { p_id: liveId, p_player_id: playerId });
+    if (addError) console.warn(`Couldn't add ${playerId} to live game ${liveId}: ${addError.message}`);
+  }
 
   revalidatePath("/", "layout");
-  redirect(`/live/${data as string}`);
+  redirect(`/live/${liveId}`);
 }
 
 async function liveRpc(fn: string, args: Record<string, unknown>, liveId: string): Promise<{ error?: string }> {
@@ -315,6 +325,12 @@ async function liveRpc(fn: string, args: Record<string, unknown>, liveId: string
 
 export async function joinLiveGame(liveId: string) {
   return liveRpc("join_live_game", { p_id: liveId }, liveId);
+}
+
+/** Add another signed-up player to a live game (host or anyone already in it). */
+export async function addLivePlayer(liveId: string, playerId: string) {
+  if (!UUID_RE.test(playerId)) return { error: "Unknown player." };
+  return liveRpc("add_live_player", { p_id: liveId, p_player_id: playerId }, liveId);
 }
 
 export async function leaveLiveGame(liveId: string) {
