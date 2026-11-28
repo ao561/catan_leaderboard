@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getActiveLiveGames, getGames, getPlayers, getViewer } from "@/lib/data";
+import { getGames, getPlayers } from "@/lib/data";
 import { computeStats, filterGames, pct } from "@/lib/stats";
 import { computeElo, isProvisional } from "@/lib/elo";
 import { EXPANSIONS, isExpansion } from "@/lib/types";
@@ -15,19 +15,12 @@ import {
 } from "@/components/catan";
 import { ExpansionFilter } from "@/components/filter-chips";
 import { GameCard } from "@/components/game-card";
-import { LiveDot, LiveGameCard } from "@/components/live-game-card";
-import { LiveUpdates } from "@/components/live-updates";
 
 export default async function LeaderboardPage(props: PageProps<"/">) {
   const sp = await props.searchParams;
   const expansion = isExpansion(sp.expansion) ? sp.expansion : null;
 
-  const [players, allGames, liveGames, viewer] = await Promise.all([
-    getPlayers(),
-    getGames(),
-    getActiveLiveGames(),
-    getViewer(),
-  ]);
+  const [players, allGames] = await Promise.all([getPlayers(), getGames()]);
   const games = filterGames(allGames, { expansion });
   const rank = sp.rank === "rating" ? "rating" : "wins";
   // Ratings always come from every game, whatever expansion is being viewed.
@@ -46,7 +39,6 @@ export default async function LeaderboardPage(props: PageProps<"/">) {
 
   return (
     <div className="space-y-8">
-      <LiveUpdates />
       {/* Hero */}
       <section className="panel overflow-hidden px-6 py-8 sm:px-10">
         <div className="flex flex-col items-center gap-6 text-center md:flex-row md:justify-between md:text-left">
@@ -60,31 +52,9 @@ export default async function LeaderboardPage(props: PageProps<"/">) {
           <div className="flex gap-4">
             <NumberToken value={games.length} label="Games" hot />
             <NumberToken value={stats.length} label="Settlers" />
-            <NumberToken
-              value={games.length ? Math.max(...games.map((g) => g.game_players.length)) : 0}
-              label="Max table"
-            />
           </div>
         </div>
       </section>
-
-      {liveGames.length > 0 ? (
-        <section className="panel p-4 sm:p-6">
-          <h2 className="panel-title mb-4 flex items-center gap-2.5 text-2xl">
-            <LiveDot /> Live games
-          </h2>
-          <div className="grid gap-3 md:grid-cols-2">
-            {liveGames.map((g) => (
-              <LiveGameCard
-                key={g.id}
-                game={g}
-                players={players}
-                isMine={!!viewer?.player && g.live_game_players.some((p) => p.player_id === viewer.player!.id)}
-              />
-            ))}
-          </div>
-        </section>
-      ) : null}
 
       <ExpansionFilter
         basePath="/"

@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getGames, getPlayers } from "@/lib/data";
+import { getActiveLiveGames, getGames, getPlayers, getViewer } from "@/lib/data";
 import { filterGames } from "@/lib/stats";
 import { isExpansion } from "@/lib/types";
 import { EmptyBoard, PlayerHex } from "@/components/catan";
 import { ExpansionFilter } from "@/components/filter-chips";
 import { GameCard } from "@/components/game-card";
+import { LiveDot, LiveGameCard } from "@/components/live-game-card";
+import { LiveUpdates } from "@/components/live-updates";
 
 export const metadata: Metadata = { title: "Games" };
 
@@ -14,7 +16,12 @@ export default async function GamesPage(props: PageProps<"/games">) {
   const expansion = isExpansion(sp.expansion) ? sp.expansion : null;
   const playerId = typeof sp.player === "string" ? sp.player : null;
 
-  const [players, allGames] = await Promise.all([getPlayers(), getGames()]);
+  const [players, allGames, liveGames, viewer] = await Promise.all([
+    getPlayers(),
+    getGames(),
+    getActiveLiveGames(),
+    getViewer(),
+  ]);
   const games = filterGames(allGames, { expansion, playerId });
   const activePlayers = players.filter((p) => allGames.some((g) => g.game_players.some((gp) => gp.player_id === p.id)));
 
@@ -28,6 +35,7 @@ export default async function GamesPage(props: PageProps<"/games">) {
 
   return (
     <div className="space-y-6">
+      <LiveUpdates />
       <div className="flex flex-wrap items-end justify-between gap-4 text-parchment">
         <div>
           <h1 className="font-display text-4xl font-bold tracking-wide">Game log</h1>
@@ -44,6 +52,24 @@ export default async function GamesPage(props: PageProps<"/games">) {
           </Link>
         </div>
       </div>
+
+      {liveGames.length > 0 ? (
+        <section className="panel p-4 sm:p-6">
+          <h2 className="panel-title mb-4 flex items-center gap-2.5 text-2xl">
+            <LiveDot /> Live games
+          </h2>
+          <div className="grid gap-3 md:grid-cols-2">
+            {liveGames.map((g) => (
+              <LiveGameCard
+                key={g.id}
+                game={g}
+                players={players}
+                isMine={!!viewer?.player && g.live_game_players.some((lp) => lp.player_id === viewer.player!.id)}
+              />
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       <div className="space-y-3">
         <ExpansionFilter basePath="/games" active={expansion} extraParams={{ player: playerId ?? undefined }} />
