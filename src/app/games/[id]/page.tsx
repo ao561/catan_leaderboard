@@ -5,6 +5,7 @@ import { canEditGame, getGame, getGames, getPlayers, getViewer } from "@/lib/dat
 import { formatDate, standings } from "@/lib/stats";
 import { computeElo, formatDelta, winChances } from "@/lib/elo";
 import { RatingBreakdown } from "@/components/rating-breakdown";
+import { BoardPhoto } from "@/components/board-photo";
 import { EXPANSIONS } from "@/lib/types";
 import {
   CalendarIcon,
@@ -166,6 +167,13 @@ export default async function GamePage(props: PageProps<"/games/[id]">) {
               );
             })}
           </ol>
+
+          <BoardPhoto
+            gameId={game.id}
+            path={game.photo_path}
+            editable={editable}
+            alt={`The final board, ${formatDate(game.played_on)}${winner ? `, won by ${winner.name}` : ""}`}
+          />
 
           {ratingBreakdown ? (
             <RatingBreakdown outcome={ratingBreakdown} players={byId} order={rows.map((gp) => gp.player_id)} />

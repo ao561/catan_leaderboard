@@ -1,7 +1,16 @@
 import Link from "next/link";
 import { EXPANSIONS, type Game, type Player } from "@/lib/types";
 import { formatDate, standings } from "@/lib/stats";
-import { CalendarIcon, CityIcon, ExpansionBadge, KnightIcon, PinIcon, PlayerHex, RoadIcon } from "@/components/catan";
+import {
+  CalendarIcon,
+  CameraIcon,
+  CityIcon,
+  ExpansionBadge,
+  KnightIcon,
+  PinIcon,
+  PlayerHex,
+  RoadIcon,
+} from "@/components/catan";
 
 export function GameCard({ game, players }: { game: Game; players: Player[] }) {
   const byId = new Map(players.map((p) => [p.id, p]));
@@ -24,7 +33,10 @@ export function GameCard({ game, players }: { game: Game; players: Player[] }) {
             </>
           ) : null}
         </span>
-        <ExpansionBadge label={EXPANSIONS[game.expansion]} />
+        <span className="flex items-center gap-2">
+          {game.photo_path ? <CameraIcon className="h-4 w-4 text-wood" title="Has a board photo" /> : null}
+          <ExpansionBadge label={EXPANSIONS[game.expansion]} />
+        </span>
       </div>
 
       <div className="mt-3 flex items-center gap-2">

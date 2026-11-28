@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { BOARD_PHOTO_BUCKET, isBoardPhotoPathFor } from "@/lib/photos";
 import { safeNext } from "@/lib/safe-next";
 import { createClient } from "@/lib/supabase/server";
 import { isExpansion, PLAYER_COLORS, type PlayerColor } from "@/lib/types";
@@ -241,11 +242,47 @@ export async function deleteGame(gameId: string): Promise<{ error?: string }> {
   const { supabase, userId } = await requireUser();
   if (!userId) return { error: "You must be logged in." };
 
+  const { data: game } = await supabase.from("games").select("photo_path").eq("id", gameId).maybeSingle();
   const { error } = await supabase.rpc("delete_game", { p_game_id: gameId });
   if (error) return { error: friendlyError(error) };
+  // The photo's game is gone now, which the storage rules allow us to clean up.
+  if (game?.photo_path) await supabase.storage.from(BOARD_PHOTO_BUCKET).remove([game.photo_path]);
 
   revalidatePath("/", "layout");
   redirect("/games");
+}
+
+// ---------- Board photos ----------
+
+/** Attach a photo the browser has just uploaded to Storage, and delete any photo it replaces. */
+export async function setGamePhoto(gameId: string, path: string): Promise<{ error?: string }> {
+  const { supabase, userId } = await requireUser();
+  if (!userId) return { error: "You must be logged in." };
+  if (!UUID_RE.test(gameId) || !isBoardPhotoPathFor(gameId, path))
+    return { error: "That photo doesn't belong to this game." };
+
+  const { data: previous, error } = await supabase.rpc("set_game_photo", { p_game_id: gameId, p_path: path });
+  if (error) {
+    await supabase.storage.from(BOARD_PHOTO_BUCKET).remove([path]); // don't leave an unused upload behind
+    return { error: friendlyError(error) };
+  }
+  if (previous) await supabase.storage.from(BOARD_PHOTO_BUCKET).remove([previous as string]);
+
+  revalidatePath("/games", "layout");
+  return {};
+}
+
+export async function removeGamePhoto(gameId: string): Promise<{ error?: string }> {
+  const { supabase, userId } = await requireUser();
+  if (!userId) return { error: "You must be logged in." };
+  if (!UUID_RE.test(gameId)) return { error: "Unknown game." };
+
+  const { data: previous, error } = await supabase.rpc("remove_game_photo", { p_game_id: gameId });
+  if (error) return { error: friendlyError(error) };
+  if (previous) await supabase.storage.from(BOARD_PHOTO_BUCKET).remove([previous as string]);
+
+  revalidatePath("/games", "layout");
+  return {};
 }
 
 // ---------- Live games ----------
