@@ -1,6 +1,7 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Cinzel, Lora } from "next/font/google";
 import { Nav } from "@/components/nav";
+import { InstallHint } from "@/components/install-hint";
 import "./globals.css";
 
 const cinzel = Cinzel({ variable: "--font-cinzel", subsets: ["latin"], weight: ["400", "700", "900"] });
@@ -9,6 +10,13 @@ const lora = Lora({ variable: "--font-lora", subsets: ["latin"] });
 export const metadata: Metadata = {
   title: { default: "Catan Leaderboard", template: "%s · Catan Leaderboard" },
   description: "Who rules the island? Wins, games and stats for our Catan group.",
+  applicationName: "Catan Leaderboard",
+  appleWebApp: { capable: true, title: "Catan", statusBarStyle: "black-translucent" },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#6e4325",
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -17,9 +25,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col">
         <Nav />
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">{children}</main>
-        <footer className="py-6 text-center font-display text-xs tracking-widest text-parchment/60">
+        <footer className="pt-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-center font-display text-xs tracking-widest text-parchment/60">
           MAY YOUR DICE ROLL EIGHTS
         </footer>
+        <InstallHint />
       </body>
     </html>
   );
