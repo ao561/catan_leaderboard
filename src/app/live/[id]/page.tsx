@@ -5,7 +5,7 @@ import { canManageLiveGame, getLiveGame, getPlayers, getViewer } from "@/lib/dat
 import { timeAgo } from "@/lib/time";
 import { EXPANSIONS } from "@/lib/types";
 import { ExpansionBadge, PinIcon, PlayerHex, ResourceStrip } from "@/components/catan";
-import { AutoRefresh } from "@/components/auto-refresh";
+import { LiveUpdates } from "@/components/live-updates";
 import { LiveActions, RemovePlayerButton } from "@/components/live-actions";
 import { LiveDot } from "@/components/live-game-card";
 import { ShareLink } from "@/components/share-link";
@@ -51,7 +51,7 @@ export default async function LiveGamePage(props: PageProps<"/live/[id]">) {
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <AutoRefresh seconds={5} />
+      <LiveUpdates gameId={game.id} />
 
       <section className="panel overflow-hidden">
         <div className="flex flex-col items-center gap-3 border-b-4 border-dashed border-wood/20 bg-brick/10 px-6 py-8 text-center">

@@ -29,7 +29,15 @@ export function AuthForm({ mode, next }: { mode: "login" | "signup"; next?: stri
           required
           className="input"
         />
-        {mode === "signup" ? <p className="mt-1 text-xs text-ink-soft">At least 8 characters.</p> : null}
+        {mode === "signup" ? (
+          <p className="mt-1 text-xs text-ink-soft">At least 8 characters.</p>
+        ) : (
+          <p className="mt-1 text-right text-xs">
+            <Link href="/forgot-password" className="link">
+              Forgot password?
+            </Link>
+          </p>
+        )}
       </div>
 
       {state?.error ? (

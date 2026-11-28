@@ -15,7 +15,7 @@ import {
 import { ExpansionFilter } from "@/components/filter-chips";
 import { GameCard } from "@/components/game-card";
 import { LiveDot, LiveGameCard } from "@/components/live-game-card";
-import { AutoRefresh } from "@/components/auto-refresh";
+import { LiveUpdates } from "@/components/live-updates";
 
 export default async function LeaderboardPage(props: PageProps<"/">) {
   const sp = await props.searchParams;
@@ -33,6 +33,7 @@ export default async function LeaderboardPage(props: PageProps<"/">) {
 
   return (
     <div className="space-y-8">
+      <LiveUpdates />
       {/* Hero */}
       <section className="panel overflow-hidden px-6 py-8 sm:px-10">
         <div className="flex flex-col items-center gap-6 text-center md:flex-row md:justify-between md:text-left">
@@ -56,7 +57,6 @@ export default async function LeaderboardPage(props: PageProps<"/">) {
 
       {liveGames.length > 0 ? (
         <section className="panel p-4 sm:p-6">
-          <AutoRefresh seconds={15} />
           <h2 className="panel-title mb-4 flex items-center gap-2.5 text-2xl">
             <LiveDot /> Live games
           </h2>

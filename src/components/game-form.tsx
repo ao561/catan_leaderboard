@@ -1,8 +1,8 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { createGuestPlayer, finishLiveGame, saveGame, type GameInput } from "@/app/actions";
-import { EXPANSIONS, PLAYER_COLORS, COLOR_HEX, type Expansion, type Player, type PlayerColor } from "@/lib/types";
+import { finishLiveGame, saveGame, type GameInput } from "@/app/actions";
+import { EXPANSIONS, type Expansion, type Player } from "@/lib/types";
 import { CityIcon, KnightIcon, PlayerHex, RoadIcon } from "@/components/catan";
 
 type Row = { playerId: string; vp: string };
@@ -30,7 +30,7 @@ export function GameForm({
   liveGameId?: string;
 }) {
   const live = !!liveGameId;
-  const [players, setPlayers] = useState(initialPlayers);
+  const players = initialPlayers;
   const [rows, setRows] = useState<Row[]>(initial.rows);
   const [playedOn, setPlayedOn] = useState(initial.playedOn);
   const [location, setLocation] = useState(initial.location);
@@ -42,11 +42,6 @@ export function GameForm({
   const [largestArmyId, setLargestArmyId] = useState(initial.largestArmyId);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
-
-  const [showNew, setShowNew] = useState(false);
-  const [newName, setNewName] = useState("");
-  const [newColor, setNewColor] = useState<PlayerColor>("blue");
-  const [creating, setCreating] = useState(false);
 
   const byId = useMemo(() => new Map(players.map((p) => [p.id, p])), [players]);
   const available = players.filter((p) => !rows.some((r) => r.playerId === p.id));
@@ -76,21 +71,6 @@ export function GameForm({
   function addPlayer(id: string) {
     if (!id || rows.length >= 8) return;
     updateRows([...rows, { playerId: id, vp: "" }]);
-  }
-
-  async function addGuest() {
-    setCreating(true);
-    setError(null);
-    const res = await createGuestPlayer({ name: newName, color: newColor });
-    setCreating(false);
-    if (res.error || !res.player) {
-      setError(res.error ?? "Could not add player.");
-      return;
-    }
-    setPlayers((ps) => [...ps, res.player!].sort((a, b) => a.name.localeCompare(b.name)));
-    addPlayer(res.player.id);
-    setNewName("");
-    setShowNew(false);
   }
 
   function submit(e: React.FormEvent) {
@@ -292,52 +272,12 @@ export function GameForm({
                 ))}
               </select>
             ) : null}
-            <button type="button" onClick={() => setShowNew((s) => !s)} className="btn btn-secondary !py-2 text-sm">
-              {showNew ? "Cancel" : "+ New player"}
-            </button>
+            <span className="text-sm text-ink-soft">
+              Not listed? They need to <b>sign up</b> first, then they&apos;ll appear here.
+            </span>
           </div>
         ) : null}
 
-        {!live && showNew ? (
-          <div className="mt-3 flex flex-wrap items-end gap-3 rounded-xl border-2 border-dashed border-sand p-3">
-            <div className="flex-1">
-              <label className="label" htmlFor="new_name">
-                Name
-              </label>
-              <input
-                id="new_name"
-                maxLength={30}
-                value={newName}
-                onChange={(e) => setNewName(e.target.value)}
-                className="input"
-                placeholder="They can claim this player when they sign up"
-              />
-            </div>
-            <div className="flex gap-1">
-              {PLAYER_COLORS.map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  aria-label={c}
-                  aria-pressed={newColor === c}
-                  onClick={() => setNewColor(c)}
-                  className={`hex h-9 w-8 transition ${newColor === c ? "scale-110" : "opacity-60"}`}
-                  style={{ background: newColor === c ? "#3a2714" : COLOR_HEX[c].ring }}
-                >
-                  <span className="hex mx-auto block h-7 w-6" style={{ background: COLOR_HEX[c].fill }} />
-                </button>
-              ))}
-            </div>
-            <button
-              type="button"
-              disabled={creating || !newName.trim()}
-              onClick={addGuest}
-              className="btn !py-2 text-sm"
-            >
-              {creating ? "Adding…" : "Add"}
-            </button>
-          </div>
-        ) : null}
       </div>
 
       <div>

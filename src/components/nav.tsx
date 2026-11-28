@@ -6,16 +6,16 @@ export async function Nav() {
   const viewer = await getViewer();
 
   return (
-    <header className="border-b-4 border-wood-dark bg-wood shadow-lg">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+    <header className="border-b-4 border-wood-dark bg-wood pt-[env(safe-area-inset-top)] shadow-lg">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-3">
         <Link href="/" className="flex items-center gap-2.5 text-parchment">
           <span className="hex flex h-10 w-9 items-center justify-center bg-wheat text-wood-dark">
             <SettlementIcon className="h-5 w-5" />
           </span>
-          <span className="font-display text-xl font-bold tracking-wider">Catan Leaderboard</span>
+          <span className="font-display text-lg font-bold tracking-wider sm:text-xl">Catan Leaderboard</span>
         </Link>
 
-        <nav className="flex flex-wrap items-center gap-1 font-display text-sm font-bold tracking-wide text-parchment sm:gap-2">
+        <nav className="flex flex-wrap items-center gap-0.5 font-display text-sm font-bold tracking-wide text-parchment sm:gap-2">
           <Link href="/" className="rounded-full px-3 py-1.5 hover:bg-wood-dark">
             Leaderboard
           </Link>
@@ -33,7 +33,7 @@ export async function Nav() {
                 title="Your profile"
               >
                 <PlayerHex player={viewer.player} size={28} />
-                <span>{viewer.player.name}</span>
+                <span className="hidden sm:inline">{viewer.player.name}</span>
               </Link>
             ) : (
               <Link href="/onboarding" className="ml-1 rounded-full px-3 py-1.5 text-wheat hover:bg-wood-dark">

@@ -5,7 +5,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { safeNext } from "@/lib/safe-next";
 import { createClient } from "@/lib/supabase/server";
-import { isExpansion, PLAYER_COLORS, type Player, type PlayerColor } from "@/lib/types";
+import { isExpansion, PLAYER_COLORS, type PlayerColor } from "@/lib/types";
 
 export type FormState = { error?: string; message?: string } | undefined;
 
@@ -62,6 +62,36 @@ export async function signup(_: FormState, formData: FormData): Promise<FormStat
 
   revalidatePath("/", "layout");
   redirect(next);
+}
+
+export async function requestPasswordReset(_: FormState, formData: FormData): Promise<FormState> {
+  const email = String(formData.get("email") ?? "").trim();
+  if (!email) return { error: "Enter your email address." };
+
+  const origin = (await headers()).get("origin") ?? process.env.NEXT_PUBLIC_SITE_URL ?? "";
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${origin}/auth/confirm?next=/reset-password`,
+  });
+  // Only surface rate limits; otherwise don't reveal whether the email has an account.
+  if (error && error.status === 429) return { error: "Too many requests. Wait a few minutes and try again." };
+  return { message: "If that email has an account, a reset link is on its way. Check your inbox (and spam)." };
+}
+
+export async function updatePassword(_: FormState, formData: FormData): Promise<FormState> {
+  const password = String(formData.get("password") ?? "");
+  const confirmPassword = String(formData.get("confirm") ?? "");
+  if (password.length < 8) return { error: "Password must be at least 8 characters." };
+  if (password !== confirmPassword) return { error: "The passwords don't match." };
+
+  const { supabase, userId } = await requireUser();
+  if (!userId) return { error: "Your reset link has expired. Request a new one." };
+
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) return { error: error.message };
+
+  revalidatePath("/", "layout");
+  redirect("/profile?password=updated");
 }
 
 export async function logout() {
@@ -163,27 +193,6 @@ export async function updateMyPlayer(_: FormState, formData: FormData): Promise<
 
   revalidatePath("/", "layout");
   return { message: "Saved." };
-}
-
-export async function createGuestPlayer(input: {
-  name: string;
-  color: string;
-}): Promise<{ player?: Player; error?: string }> {
-  const { supabase, userId } = await requireUser();
-  if (!userId) return { error: "You must be logged in." };
-
-  const name = input.name.trim();
-  if (!name || name.length > 30) return { error: "Name must be between 1 and 30 characters." };
-
-  const { data, error } = await supabase
-    .from("players")
-    .insert({ name, color: parseColor(input.color), user_id: null })
-    .select("*")
-    .single<Player>();
-  if (error) return { error: friendlyError(error) };
-
-  revalidatePath("/", "layout");
-  return { player: data };
 }
 
 // ---------- Games ----------
