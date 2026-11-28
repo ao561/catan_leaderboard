@@ -287,15 +287,19 @@ export async function removeGamePhoto(gameId: string): Promise<{ error?: string 
 
 // ---------- Live games ----------
 
-export async function startLiveGame(_: FormState, formData: FormData): Promise<FormState> {
+export async function startLiveGame(input: {
+  expansion: string;
+  location: string;
+  /** Other signed-up players to put at the table (you're added automatically). */
+  playerIds: string[];
+}): Promise<{ error?: string }> {
   const { supabase, userId } = await requireUser();
-  if (!userId) redirect("/login?next=/live/new");
+  if (!userId) redirect("/login?next=/games/new");
 
-  const expansion = String(formData.get("expansion") ?? "base");
+  const expansion = input.expansion;
   if (!isExpansion(expansion)) return { error: "Pick an expansion." };
-  const location = String(formData.get("location") ?? "").slice(0, 80);
-
-  const others = [...new Set(formData.getAll("player").map(String))].filter((id) => UUID_RE.test(id)).slice(0, 7);
+  const location = String(input.location ?? "").slice(0, 80);
+  const others = [...new Set(input.playerIds)].filter((id) => UUID_RE.test(id)).slice(0, 7);
 
   const { data, error } = await supabase.rpc("start_live_game", { p_expansion: expansion, p_location: location });
   if (error) return { error: friendlyError(error) };

@@ -109,7 +109,7 @@ export function LiveActions({
               Back
             </button>
           </div>
-          <GameForm players={players} initial={finishInitial} liveGameId={liveId} />
+          <GameForm mode="finish" liveGameId={liveId} players={players} initial={finishInitial} />
         </div>
       ) : null}
     </div>

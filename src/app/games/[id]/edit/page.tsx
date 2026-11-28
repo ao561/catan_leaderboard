@@ -25,6 +25,7 @@ export default async function EditGamePage(props: PageProps<"/games/[id]/edit">)
           </Link>
         </div>
         <GameForm
+          mode="edit"
           players={players}
           initial={{
             id: game.id,
