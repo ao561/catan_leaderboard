@@ -8,7 +8,7 @@ import { EmptyBoard, NumberToken, PlayerChip, PlayerHex } from "@/components/cat
 import { GameCard } from "@/components/game-card";
 import { VpChart } from "@/components/vp-chart";
 import { RatingChart } from "@/components/rating-chart";
-import { computeElo, ELO_START } from "@/lib/elo";
+import { computeElo, ELO, ELO_START, isProvisional } from "@/lib/elo";
 import { GuestTools } from "@/components/guest-tools";
 
 export async function generateMetadata(props: PageProps<"/players/[id]">): Promise<Metadata> {
@@ -53,6 +53,9 @@ export default async function PlayerPage(props: PageProps<"/players/[id]">) {
             <h1 className="panel-title text-4xl">{player.name}</h1>
             <p className="mt-1 text-sm text-ink-soft">
               {player.user_id ? "Settler" : "Guest player (not yet claimed)"}
+              {isProvisional(elo.gamesPlayed.get(id) ?? 0) && (elo.gamesPlayed.get(id) ?? 0) > 0
+                ? ` · provisional rating (${elo.gamesPlayed.get(id)}/${ELO.provisionalGames} games)`
+                : ""}
               {me.lastPlayed
                 ? ` · last played ${new Date(`${me.lastPlayed}T00:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}`
                 : ""}
