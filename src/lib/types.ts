@@ -49,6 +49,8 @@ export type Game = {
   created_by: string | null;
   created_at: string;
   updated_at: string;
+  /** Path of the optional board photo in the "board-photos" bucket. */
+  photo_path: string | null;
   game_players: GamePlayer[];
 };
 

@@ -180,6 +180,7 @@ describe("replaying history", () => {
     longest_road_id: null,
     largest_army_id: null,
     created_by: null,
+    photo_path: null,
     game_players: results.map(([player_id, victory_points]) => ({ player_id, victory_points })),
   });
 
