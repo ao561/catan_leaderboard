@@ -7,11 +7,26 @@ import "./globals.css";
 const cinzel = Cinzel({ variable: "--font-cinzel", subsets: ["latin"], weight: ["400", "700", "900"] });
 const lora = Lora({ variable: "--font-lora", subsets: ["latin"] });
 
+// Absolute base for link previews. Set NEXT_PUBLIC_SITE_URL, or on Vercel it falls back to the production domain.
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : "http://localhost:3000");
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: { default: "Catan Leaderboard", template: "%s · Catan Leaderboard" },
   description: "Who rules the island? Wins, games and stats for our Catan group.",
   applicationName: "Catan Leaderboard",
   appleWebApp: { capable: true, title: "Catan", statusBarStyle: "black-translucent" },
+  openGraph: {
+    siteName: "Catan Leaderboard",
+    type: "website",
+    title: "Catan Leaderboard",
+    description: "Who rules the island? Wins, ratings and live games for our Catan group.",
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {

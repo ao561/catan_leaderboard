@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import type { Game } from "./types.ts";
-import { computeElo, ELO, InvalidMatchError, rateMatch, type MatchPlayer } from "./elo.ts";
+import { computeElo, ELO, expectedScore, InvalidMatchError, rateMatch, winChances, type MatchPlayer } from "./elo.ts";
 
 const P = (id: string, elo: number, vp: number, isWinner = false, k?: number): MatchPlayer => ({ id, elo, vp, isWinner, k });
 const deltas = (players: MatchPlayer[], options = {}) =>
@@ -145,6 +145,24 @@ describe("our settings", () => {
     close(d.Ali, 13.12);
     close(d.Ismail, -6.56);
     close(d.Lagrangian, -6.56);
+  });
+});
+
+describe("win chances", () => {
+  test("equal ratings give everyone 1/N", () => {
+    for (const c of winChances([1000, 1000, 1000, 1000])) close(c, 0.25);
+  });
+
+  test("with 2 players it matches the expected score", () => {
+    const [a, b] = winChances([1100, 950]);
+    close(a, expectedScore(1100, 950));
+    close(b, expectedScore(950, 1100));
+  });
+
+  test("chances add up to 1 and favour higher ratings", () => {
+    const c = winChances([1025, 1014, 982, 1300, 700]);
+    close(c.reduce((x, y) => x + y, 0), 1);
+    assert.ok(c[3] > c[0] && c[0] > c[1] && c[1] > c[2] && c[2] > c[4]);
   });
 });
 

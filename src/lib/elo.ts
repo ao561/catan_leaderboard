@@ -79,6 +79,19 @@ export function expectedScore(rating: number, opponent: number) {
   return 1 / (1 + 10 ** ((opponent - rating) / ELO.scale));
 }
 
+/**
+ * Each player's chance of winning a game, from ratings: their share of the
+ * table's strength (10^(rating/400)). With 2 players this is exactly
+ * `expectedScore`, so it's the natural extension to bigger tables.
+ */
+export function winChances(ratings: number[]): number[] {
+  if (ratings.length === 0) return [];
+  const top = Math.max(...ratings); // subtract the max to keep the powers small
+  const strengths = ratings.map((r) => 10 ** ((r - top) / ELO.scale));
+  const total = strengths.reduce((a, b) => a + b, 0);
+  return strengths.map((s) => s / total);
+}
+
 export function kForGamesPlayed(gamesPlayed: number) {
   return gamesPlayed < ELO.provisionalGames ? ELO.kProvisional : ELO.kEstablished;
 }
