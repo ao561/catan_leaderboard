@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getActiveLiveGames, getGames, getPlayers, getViewer } from "@/lib/data";
 import { computeStats, filterGames, pct } from "@/lib/stats";
+import { computeElo } from "@/lib/elo";
 import { EXPANSIONS, isExpansion } from "@/lib/types";
 import {
   CityIcon,
@@ -28,7 +29,19 @@ export default async function LeaderboardPage(props: PageProps<"/">) {
     getViewer(),
   ]);
   const games = filterGames(allGames, { expansion });
+  const rank = sp.rank === "rating" ? "rating" : "wins";
+  // Ratings always come from every game, whatever expansion is being viewed.
+  const elo = computeElo(allGames, players);
+  const ratingOf = (id: string) => elo.rating.get(id) ?? 1000;
   const stats = computeStats(players, games).filter((s) => s.games > 0);
+  if (rank === "rating") stats.sort((a, b) => ratingOf(b.player.id) - ratingOf(a.player.id) || b.wins - a.wins);
+  const rankHref = (r: "wins" | "rating") => {
+    const params = new URLSearchParams();
+    if (expansion) params.set("expansion", expansion);
+    if (r === "rating") params.set("rank", "rating");
+    const qs = params.toString();
+    return qs ? `/?${qs}` : "/";
+  };
   const podium = stats.slice(0, 3);
 
   return (
@@ -73,7 +86,11 @@ export default async function LeaderboardPage(props: PageProps<"/">) {
         </section>
       ) : null}
 
-      <ExpansionFilter basePath="/" active={expansion} />
+      <ExpansionFilter
+        basePath="/"
+        active={expansion}
+        extraParams={{ rank: rank === "rating" ? "rating" : undefined }}
+      />
 
       {stats.length === 0 ? (
         <section className="panel p-6">
@@ -115,14 +132,20 @@ export default async function LeaderboardPage(props: PageProps<"/">) {
                 <span className="panel-title max-w-full truncate text-base sm:text-xl">{s.player.name}</span>
                 <div className="flex flex-col gap-0.5 text-xs sm:flex-row sm:gap-5 sm:text-sm">
                   <span>
-                    <b className="font-display text-lg text-wood-dark">{s.wins}</b> wins
+                    <b className="font-display text-lg text-wood-dark">{s.wins}</b> {s.wins === 1 ? "win" : "wins"}
                   </span>
                   <span>
-                    <b className="font-display text-lg text-wood-dark">{s.games}</b> games
+                    <b className="font-display text-lg text-wood-dark">{s.games}</b> {s.games === 1 ? "game" : "games"}
                   </span>
-                  <span>
-                    <b className="font-display text-lg text-wood-dark">{pct(s.winRate)}</b>
-                  </span>
+                  {rank === "rating" ? (
+                    <span>
+                      <b className="font-display text-lg text-wood-dark">{Math.round(ratingOf(s.player.id))}</b> rating
+                    </span>
+                  ) : (
+                    <span>
+                      <b className="font-display text-lg text-wood-dark">{pct(s.winRate)}</b>
+                    </span>
+                  )}
                 </div>
               </Link>
             ))}
@@ -132,14 +155,34 @@ export default async function LeaderboardPage(props: PageProps<"/">) {
           <section className="panel p-4 sm:p-6">
             <div className="mb-4 flex items-center justify-between gap-4">
               <h2 className="panel-title text-2xl">Standings</h2>
-              <ResourceStrip size={26} />
+              <div className="flex items-center gap-3">
+                <div className="flex items-center gap-1 rounded-full border-2 border-sand bg-[#fffaf0]/70 p-0.5 text-sm font-semibold">
+                  <span className="pl-2 pr-1 text-xs text-ink-soft">Rank by</span>
+                  {(["wins", "rating"] as const).map((r) => (
+                    <Link
+                      key={r}
+                      href={rankHref(r)}
+                      scroll={false}
+                      className={`rounded-full px-3 py-0.5 ${rank === r ? "bg-wood text-parchment" : "text-wood hover:bg-sand/40"}`}
+                    >
+                      {r === "wins" ? "Wins" : "Rating"}
+                    </Link>
+                  ))}
+                </div>
+                <span className="hidden sm:block">
+                  <ResourceStrip size={26} />
+                </span>
+              </div>
             </div>
             <div className="overflow-x-auto">
-              <table className="table-ledger w-full min-w-[640px] text-left">
+              <table className="table-ledger w-full min-w-[700px] text-left">
                 <thead>
                   <tr>
                     <th className="py-2 pr-2">#</th>
                     <th className="py-2 pr-2">Player</th>
+                    <th className="py-2 pr-2 text-right" title="Elo rating, from all games">
+                      Rating
+                    </th>
                     <th className="py-2 pr-2 text-right">Wins</th>
                     <th className="py-2 pr-2 text-right">Games</th>
                     <th className="py-2 pr-2">Win rate</th>
@@ -159,7 +202,14 @@ export default async function LeaderboardPage(props: PageProps<"/">) {
                       <td className="py-2.5 pr-2">
                         <PlayerChip player={s.player} bold={i === 0} />
                       </td>
-                      <td className="py-2.5 pr-2 text-right font-display text-lg font-bold text-wood-dark">
+                      <td
+                        className={`py-2.5 pr-2 text-right tabular-nums ${rank === "rating" ? "font-display text-lg font-bold text-wood-dark" : ""}`}
+                      >
+                        {Math.round(ratingOf(s.player.id))}
+                      </td>
+                      <td
+                        className={`py-2.5 pr-2 text-right ${rank === "wins" ? "font-display text-lg font-bold text-wood-dark" : "tabular-nums"}`}
+                      >
                         {s.wins}
                       </td>
                       <td className="py-2.5 pr-2 text-right">{s.games}</td>
