@@ -9,7 +9,8 @@ Stack: Next.js 16 (App Router), Tailwind CSS 4, Supabase (Postgres, Auth, Realti
 
 - **Leaderboard**: podium plus standings with rating, wins, games, win rate, average VP and Longest Road /
   Largest Army counts. Rank by wins or by rating, and filter by expansion.
-- **Live games**: start a game, share the link, and friends join with their own accounts. The lobby updates
+- **Live games**: start a game, add anyone who's already signed up, and share the link so others can join with
+  their own accounts. People in the game can add more players from the lobby. The lobby updates
   instantly and shows each player's chance of winning. When the game ends, anyone at the table enters the final
   scores and it becomes a recorded game. Live games are listed on the Games page, and a red dot on the Games tab
   shows when one is running. Shared links unfurl as a preview card in WhatsApp, iMessage and similar apps.
@@ -182,8 +183,9 @@ The rules are covered by unit tests in [`src/lib/elo.test.ts`](src/lib/elo.test.
   - Games: `save_game` and `delete_game`. A game must have 2–8 players, the winner must have the most VP, and the
     Longest Road and Largest Army holders must be in the game. Only players in a game, or whoever recorded it, can
     edit or delete it.
-  - Live games: `start_live_game`, `join_live_game`, `leave_live_game`, `remove_live_player`, `cancel_live_game`
-    and `finish_live_game`. Joining needs an account with a player. Results must cover exactly the players who
+  - Live games: `start_live_game`, `join_live_game`, `add_live_player`, `leave_live_game`, `remove_live_player`,
+    `cancel_live_game` and `finish_live_game`. Only players with accounts can be in a live game, and only people
+    already in it (or whoever started it) can add or remove others. Results must cover exactly the players who
     joined.
   - Claim tokens live in `player_claim_tokens`, which has no API access. They are handed out only by
     `get_claim_token` and used by `claim_with_token`.
@@ -195,7 +197,7 @@ The rules are covered by unit tests in [`src/lib/elo.test.ts`](src/lib/elo.test.
 ## Setup
 
 1. Create a Supabase project at https://supabase.com/dashboard.
-2. In **SQL Editor**, run each file in [`supabase/migrations/`](supabase/migrations/) in order (0001 to 0005).
+2. In **SQL Editor**, run each file in [`supabase/migrations/`](supabase/migrations/) in order (0001 to 0006).
    Migration 0004 turns on Realtime for live games, and 0005 creates the `board-photos` Storage bucket.
 3. **Authentication → Sign In / Providers**: optionally turn **Confirm email** off, which is easier for a friend
    group.
