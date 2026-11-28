@@ -27,8 +27,8 @@ export async function Nav() {
               <LiveGamesDot key={liveGames.length} initialCount={liveGames.length} />
             </span>
           </Link>
-          <Link href="/live/new" className="btn ml-1 !px-4 !py-1.5 text-sm">
-            + Start game
+          <Link href="/games/new" className="btn ml-1 !px-4 !py-1.5 text-sm">
+            + New game
           </Link>
           {viewer ? (
             viewer.player ? (

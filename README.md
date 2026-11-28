@@ -9,14 +9,15 @@ Stack: Next.js 16 (App Router), Tailwind CSS 4, Supabase (Postgres, Auth, Realti
 
 - **Leaderboard**: podium plus standings with rating, wins, games, win rate, average VP and Longest Road /
   Largest Army counts. Rank by wins or by rating, and filter by expansion.
-- **Live games**: start a game, add anyone who's already signed up, and share the link so others can join with
-  their own accounts. People in the game can add more players from the lobby. The lobby updates
-  instantly and shows each player's chance of winning. When the game ends, anyone at the table enters the final
+- **New game**: one page for both kinds of game. **Playing now** starts a live game: add anyone who's already
+  signed up, and share the link so others can join with their own accounts. **Already played** records the
+  results straight away.
+- **Live games**: people in the game can add more players from the lobby, which updates instantly and shows
+  each player's chance of winning. When the game ends, anyone at the table enters the final
   scores and it becomes a recorded game. Live games are listed on the Games page, and a red dot on the Games tab
   shows when one is running. Shared links unfurl as a preview card in WhatsApp, iMessage and similar apps.
 - **Game pages**: date, location, expansion, notes, VP, Longest Road / Largest Army, an optional photo of the
-  final board, each player's rating change with a pair-by-pair breakdown, and whether the favourite won. **Record a past game** covers games played
-  without a live lobby.
+  final board, each player's rating change with a pair-by-pair breakdown, and whether the favourite won.
 - **Player pages**: rating, rank and peak, rating-over-time and VP-per-game charts, head-to-head records,
   per-expansion stats and win streaks.
 - **Accounts**: email and password, password reset by email, and change password from the profile page. Anyone

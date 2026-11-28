@@ -67,11 +67,11 @@ export default async function LeaderboardPage(props: PageProps<"/">) {
           <EmptyBoard title={expansion ? `No ${EXPANSIONS[expansion]} games yet` : "The board is empty"}>
             <p>
               No games have been recorded yet.{" "}
-              <Link href="/live/new" className="link">
+              <Link href="/games/new" className="link">
                 Start a game
               </Link>{" "}
               or{" "}
-              <Link href="/games/new" className="link">
+              <Link href="/games/new?mode=past" className="link">
                 record one you&apos;ve already played
               </Link>
               .
