@@ -5,7 +5,13 @@ import { COLOR_HEX, PLAYER_COLORS, type PlayerColor } from "@/lib/types";
 import { PlayerHex } from "@/components/catan";
 
 /** Name input + colour picker, posting `name` and `color` form fields. */
-export function PlayerFields({ defaultName = "", defaultColor = "red" }: { defaultName?: string; defaultColor?: PlayerColor }) {
+export function PlayerFields({
+  defaultName = "",
+  defaultColor = "red",
+}: {
+  defaultName?: string;
+  defaultColor?: PlayerColor;
+}) {
   const [name, setName] = useState(defaultName);
   const [color, setColor] = useState<PlayerColor>(defaultColor);
 
@@ -13,7 +19,7 @@ export function PlayerFields({ defaultName = "", defaultColor = "red" }: { defau
     <div className="space-y-4">
       <div className="flex items-center gap-4">
         <PlayerHex player={{ name: name || "?", color }} size={56} />
-        <div className="flex-1">
+        <div className="min-w-0 flex-1">
           <label className="label" htmlFor="name">
             Display name
           </label>
@@ -30,9 +36,11 @@ export function PlayerFields({ defaultName = "", defaultColor = "red" }: { defau
         </div>
       </div>
       <fieldset>
-        <legend className="label">Your colour</legend>
+        <legend className="label">
+          Your colour: <span className="text-ink-soft">{color}</span>
+        </legend>
         <input type="hidden" name="color" value={color} />
-        <div className="flex flex-wrap gap-1.5 sm:gap-2">
+        <div className="flex flex-wrap gap-0.5 sm:gap-2">
           {PLAYER_COLORS.map((c) => (
             <button
               key={c}
@@ -41,10 +49,19 @@ export function PlayerFields({ defaultName = "", defaultColor = "red" }: { defau
               aria-pressed={color === c}
               aria-label={c}
               title={c}
-              className={`hex h-11 w-10 transition ${color === c ? "scale-110" : "opacity-70 hover:opacity-100"}`}
-              style={{ background: color === c ? "#3a2714" : COLOR_HEX[c].ring }}
+              className="flex h-11 w-11 items-center justify-center rounded-lg"
             >
-              <span className="hex mx-auto block h-9 w-8" style={{ background: COLOR_HEX[c].fill }} />
+              <span
+                className={`hex flex h-11 w-10 items-center justify-center transition ${color === c ? "scale-110" : "hover:scale-105"}`}
+                style={{ background: color === c ? "#3a2714" : COLOR_HEX[c].ring }}
+              >
+                <span
+                  className="hex flex h-9 w-8 items-center justify-center text-lg leading-none font-bold"
+                  style={{ background: COLOR_HEX[c].fill, color: COLOR_HEX[c].text }}
+                >
+                  {color === c ? "✓" : ""}
+                </span>
+              </span>
             </button>
           ))}
         </div>

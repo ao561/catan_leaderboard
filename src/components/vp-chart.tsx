@@ -3,6 +3,9 @@ import { formatDate } from "@/lib/stats";
 
 const WIN = "#b2442a";
 const OTHER = "#2f6bb0";
+const OTHER_FILL = "#c9d3d3";
+
+const LINE = 1.75;
 
 type Bar = { id: string; date: string; vp: number; won: boolean };
 
@@ -10,7 +13,7 @@ type Bar = { id: string; date: string; vp: number; won: boolean };
 const WIDE = { W: 640, H: 200, font: 11, games: 30, slots: 8, pad: { top: 22, right: 8, bottom: 22, left: 28 } };
 const PHONE = { W: 300, H: 170, font: 12.5, games: 14, slots: 6, pad: { top: 22, right: 4, bottom: 10, left: 24 } };
 
-/** Victory points per game, oldest → newest. Wins in brick, other games in sea blue. */
+/** Victory points per game, oldest → newest. Wins are solid brick, other games are outlined in sea blue, so colour is never the only difference. */
 export function VpChart({ playerId, games }: { playerId: string; games: Game[] }) {
   const series: Bar[] = [...games].reverse().map((g) => ({
     id: g.id,
@@ -28,7 +31,8 @@ export function VpChart({ playerId, games }: { playerId: string; games: Game[] }
           <span className="h-2.5 w-2.5 rounded-sm" style={{ background: WIN }} /> Won
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-sm" style={{ background: OTHER }} /> Didn&apos;t win
+          <span className="h-2.5 w-2.5 rounded-sm border-2" style={{ borderColor: OTHER, background: OTHER_FILL }} />{" "}
+          Didn&apos;t win
         </span>
         {series.length > PHONE.games ? <span className="ml-auto sm:hidden">Last {PHONE.games} games</span> : null}
         {series.length > WIDE.games ? <span className="ml-auto hidden sm:inline">Last {WIDE.games} games</span> : null}
@@ -48,12 +52,17 @@ function Bars({ series, size, className }: { series: Bar[]; size: typeof WIDE; c
   const innerW = W - pad.left - pad.right;
   const innerH = H - pad.top - pad.bottom;
   const slot = innerW / Math.max(series.length, slots);
-  const barW = Math.min(22, Math.max(6, slot - 4));
+  const barW = Math.min(22, Math.max(6, slot - 4)) - LINE;
   const y = (v: number) => pad.top + innerH - (v / max) * innerH;
   const ticks = max <= 10 ? [0, 5, 10] : [0, Math.round(max / 2), max];
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className={`h-auto w-full ${className}`} role="img" aria-label="Victory points per game">
+    <svg
+      viewBox={`0 0 ${W} ${H}`}
+      className={`h-auto w-full ${className}`}
+      role="img"
+      aria-label="Victory points per game"
+    >
       {ticks.map((t) => (
         <g key={t}>
           <line
@@ -89,7 +98,9 @@ function Bars({ series, size, className }: { series: Bar[]; size: typeof WIDE; c
             {d ? (
               <path
                 d={d}
-                fill={s.won ? WIN : OTHER}
+                fill={s.won ? WIN : OTHER_FILL}
+                stroke={s.won ? WIN : OTHER}
+                strokeWidth={LINE}
                 className="pointer-events-none transition-opacity group-hover:opacity-80"
               />
             ) : null}

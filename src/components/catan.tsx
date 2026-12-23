@@ -28,7 +28,7 @@ export function PlayerHex({ player, size = 36 }: { player: Pick<Player, "name" |
 
 export function PlayerChip({ player, size = 28, bold }: { player: Player; size?: number; bold?: boolean }) {
   return (
-    <Link href={`/players/${player.id}`} className="group inline-flex items-center gap-2">
+    <Link href={`/players/${player.id}`} className="group tap inline-flex items-center gap-2">
       <PlayerHex player={player} size={size} />
       <span className={`${bold ? "font-bold" : ""} group-hover:underline underline-offset-2`}>{player.name}</span>
     </Link>
@@ -51,7 +51,7 @@ export function NumberToken({
   return (
     <div className="flex flex-col items-center gap-1.5">
       <div className="token h-16 w-16 text-[1.35rem] sm:h-19 sm:w-19 sm:text-[1.6rem]">
-        <span className={hot ? "text-brick" : "text-ink"}>{value}</span>
+        <span className={hot ? "text-brick-dark" : "text-ink"}>{value}</span>
       </div>
       <span
         className={`text-center font-display text-[0.6875rem] leading-tight font-bold tracking-wide uppercase sm:tracking-wider ${onSea ? "text-parchment" : "text-wood"}`}
@@ -92,7 +92,7 @@ export function HexTile({ emoji, fill, size }: { emoji: string; fill: string; si
 export function ProvisionalMark() {
   return (
     <span className="font-sans text-sm font-normal text-ink-soft" title="Provisional rating">
-      ?
+      ?<span className="sr-only"> provisional</span>
     </span>
   );
 }

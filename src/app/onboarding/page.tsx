@@ -17,7 +17,7 @@ export default async function OnboardingPage(props: PageProps<"/onboarding">) {
     <div className="mx-auto max-w-2xl space-y-6">
       <div className="text-center text-parchment">
         <h1 className="page-title">Choose your settler</h1>
-        <p className="mt-2 text-parchment/85">You&apos;re logged in. Now set up the player you&apos;ll appear as.</p>
+        <p className="mt-2 text-parchment">You&apos;re logged in. Now set up the player you&apos;ll appear as.</p>
       </div>
 
       <section className="panel-light p-4 sm:p-6">

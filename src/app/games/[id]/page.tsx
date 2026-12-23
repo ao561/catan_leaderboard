@@ -65,7 +65,7 @@ export default async function GamePage(props: PageProps<"/games/[id]">) {
     <div className="mx-auto max-w-3xl space-y-2">
       <Link
         href="/games"
-        className="flex min-h-11 w-fit items-center font-display text-sm font-bold tracking-wide text-parchment/85 hover:text-parchment"
+        className="flex min-h-11 w-fit items-center font-display text-sm font-bold tracking-wide text-parchment hover:underline"
       >
         ← All games
       </Link>
@@ -79,7 +79,7 @@ export default async function GamePage(props: PageProps<"/games/[id]">) {
                 <CityIcon className="absolute -top-5 left-1/2 h-8 w-8 -translate-x-1/2 text-wheat drop-shadow" />
               </div>
               <h1 className="panel-title text-3xl sm:text-4xl">
-                <Link href={`/players/${winner.id}`} className="hover:underline">
+                <Link href={`/players/${winner.id}`} className="tap hover:underline">
                   {winner.name}
                 </Link>{" "}
                 won
@@ -137,11 +137,11 @@ export default async function GamePage(props: PageProps<"/games/[id]">) {
                   <PlayerHex player={p} size={36} />
                   {/* On phones the awards sit under the name so the score always fits. */}
                   <div className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-                    <Link href={`/players/${p.id}`} className="font-semibold break-words hover:underline">
+                    <Link href={`/players/${p.id}`} className="tap w-fit font-semibold wrap-anywhere hover:underline">
                       {p.name}
                     </Link>
                     <span className="flex flex-wrap items-center gap-1.5 empty:hidden sm:gap-2">
-                      {isWinner ? <CityIcon className="h-5 w-5 text-wheat" title="Winner" /> : null}
+                      {isWinner ? <CityIcon className="h-5 w-5 text-gold" title="Winner" /> : null}
                       {game.longest_road_id === p.id ? (
                         <span className="inline-flex items-center gap-1 rounded-full bg-brick/10 px-1.5 py-0.5 text-[0.6875rem] sm:px-2 sm:text-xs font-semibold text-brick-dark">
                           <RoadIcon className="h-3.5 w-3.5" /> Longest Road
@@ -169,7 +169,7 @@ export default async function GamePage(props: PageProps<"/games/[id]">) {
                     </span>
                   ) : null}
                   <span className="token h-11 w-11 shrink-0 text-lg" title="Victory points">
-                    <span className={isWinner ? "text-brick" : ""}>{gp.victory_points}</span>
+                    <span className={isWinner ? "text-brick-dark" : ""}>{gp.victory_points}</span>
                   </span>
                 </li>
               );

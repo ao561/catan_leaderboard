@@ -33,8 +33,8 @@ export function AuthForm({ mode, next }: { mode: "login" | "signup"; next?: stri
         {mode === "signup" ? (
           <p className="mt-1 text-xs text-ink-soft">At least 8 characters.</p>
         ) : (
-          <p className="mt-1 text-right text-xs">
-            <Link href="/forgot-password" className="link">
+          <p className="-mb-3 text-right text-xs">
+            <Link href="/forgot-password" className="link inline-flex min-h-11 items-center">
               Forgot password?
             </Link>
           </p>
@@ -52,14 +52,14 @@ export function AuthForm({ mode, next }: { mode: "login" | "signup"; next?: stri
         {mode === "login" ? (
           <>
             New to the island?{" "}
-            <Link href={`/signup${next ? `?next=${encodeURIComponent(next)}` : ""}`} className="link">
+            <Link href={`/signup${next ? `?next=${encodeURIComponent(next)}` : ""}`} className="link tap">
               Create an account
             </Link>
           </>
         ) : (
           <>
             Already settled?{" "}
-            <Link href={`/login${next ? `?next=${encodeURIComponent(next)}` : ""}`} className="link">
+            <Link href={`/login${next ? `?next=${encodeURIComponent(next)}` : ""}`} className="link tap">
               Log in
             </Link>
           </>

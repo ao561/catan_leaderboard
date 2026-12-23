@@ -154,8 +154,8 @@ export function GameForm(props: Props) {
   }
 
   const toggleBtn = (active: boolean) =>
-    `flex h-9 w-9 items-center justify-center rounded-full border-2 transition ${
-      active ? "border-wood-dark bg-wood text-parchment" : "border-sand bg-cream text-ink-soft/50 hover:text-wood"
+    `flex h-11 w-11 items-center justify-center rounded-full border-2 transition ${
+      active ? "border-wood-dark bg-wood text-parchment" : "border-edge bg-cream text-ink-soft hover:text-wood"
     }`;
 
   const submitLabel = pending
@@ -173,7 +173,11 @@ export function GameForm(props: Props) {
   return (
     <form onSubmit={submit} className="space-y-6">
       {mode === "new" ? (
-        <div className="inline-flex rounded-full border-2 border-sand bg-cream/70 p-1" role="tablist">
+        <div
+          role="group"
+          aria-label="When was this game played?"
+          className="inline-flex flex-wrap rounded-3xl border-2 border-edge bg-cream/70 p-0.5"
+        >
           {(
             [
               ["live", "Playing now"],
@@ -183,10 +187,9 @@ export function GameForm(props: Props) {
             <button
               key={k}
               type="button"
-              role="tab"
-              aria-selected={kind === k}
+              aria-pressed={kind === k}
               onClick={() => switchKind(k)}
-              className={`rounded-full px-4 py-1.5 font-display text-sm font-bold tracking-wide transition ${
+              className={`min-h-11 rounded-full px-4 py-1.5 font-display text-sm font-bold tracking-wide transition ${
                 kind === k ? "bg-wood text-parchment shadow" : "text-wood hover:bg-sand/40"
               }`}
             >
@@ -196,7 +199,7 @@ export function GameForm(props: Props) {
         </div>
       ) : null}
 
-      <div className={`grid gap-4 ${live ? "sm:grid-cols-2" : "sm:grid-cols-3"}`}>
+      <div className={`grid grid-cols-1 gap-4 ${live ? "sm:grid-cols-2" : "sm:grid-cols-3"}`}>
         {live ? null : (
           <div>
             <label className="label" htmlFor="played_on">
@@ -270,9 +273,9 @@ export function GameForm(props: Props) {
         </div>
       ) : (
         <div>
-          <div className="mb-2 flex items-end justify-between">
+          <div className="mb-2 flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
             <span className="label !mb-0">Players &amp; victory points</span>
-            <span className="flex items-center gap-3 text-xs text-ink-soft">
+            <span className="flex flex-wrap items-center gap-x-3 text-xs text-ink-soft">
               <span className="inline-flex items-center gap-1">
                 <CityIcon className="h-3.5 w-3.5" /> winner
               </span>
@@ -298,7 +301,7 @@ export function GameForm(props: Props) {
                   }`}
                 >
                   <PlayerHex player={p} size={32} />
-                  <span className="min-w-24 flex-1 font-semibold">
+                  <span className="min-w-24 flex-1 font-semibold wrap-anywhere">
                     {p.name}
                     {p.id === me?.id ? <span className="ml-1 text-sm font-normal text-ink-soft">(you)</span> : null}
                   </span>
@@ -319,7 +322,7 @@ export function GameForm(props: Props) {
                       aria-label={`${p.name} victory points`}
                     />
                   </label>
-                  <div className="flex gap-1.5">
+                  <div className="flex flex-wrap gap-1">
                     <button
                       type="button"
                       title="Winner"
@@ -329,9 +332,9 @@ export function GameForm(props: Props) {
                         setWinnerId(row.playerId);
                         setWinnerPicked(true);
                       }}
-                      className={`${toggleBtn(isWinner)} ${isWinner ? "!border-[#a47a12] !bg-wheat !text-wood-dark" : ""}`}
+                      className={`${toggleBtn(isWinner)} ${isWinner ? "!border-wood-dark !bg-wheat !text-wood-dark" : ""}`}
                     >
-                      <CityIcon className="h-4 w-4" />
+                      <CityIcon className="h-5 w-5" />
                     </button>
                     <button
                       type="button"
@@ -341,7 +344,7 @@ export function GameForm(props: Props) {
                       onClick={() => setLongestRoadId(longestRoadId === row.playerId ? null : row.playerId)}
                       className={toggleBtn(longestRoadId === row.playerId)}
                     >
-                      <RoadIcon className="h-4 w-4" />
+                      <RoadIcon className="h-5 w-5" />
                     </button>
                     <button
                       type="button"
@@ -351,7 +354,7 @@ export function GameForm(props: Props) {
                       onClick={() => setLargestArmyId(largestArmyId === row.playerId ? null : row.playerId)}
                       className={toggleBtn(largestArmyId === row.playerId)}
                     >
-                      <KnightIcon className="h-4 w-4" />
+                      <KnightIcon className="h-5 w-5" />
                     </button>
                     {fixedPlayers ? null : (
                       <button
@@ -359,7 +362,7 @@ export function GameForm(props: Props) {
                         title="Remove"
                         aria-label={`Remove ${p.name}`}
                         onClick={() => removePlayer(row.playerId)}
-                        className="flex h-9 w-9 items-center justify-center rounded-full text-xl text-ink-soft/60 hover:bg-brick/10 hover:text-brick"
+                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-xl text-ink-soft hover:bg-brick/10 hover:text-brick-dark"
                       >
                         ×
                       </button>

@@ -23,11 +23,14 @@ export function RatingBreakdown({
   const anyProvisional = outcome.some((o) => o.pairs.some((p) => p.k > ELO.kEstablished));
 
   return (
-    <details className="card group mt-6 p-4">
-      <summary className="cursor-pointer list-none font-display text-sm font-bold tracking-wide text-wood">
-        <span className="inline-block transition group-open:rotate-90">▸</span> How the rating changes were worked out
+    <details className="card group mt-6 px-4 py-2">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 font-display text-sm font-bold tracking-wide text-wood">
+        <span aria-hidden className="inline-block transition group-open:rotate-90">
+          ▸
+        </span>{" "}
+        How the rating changes were worked out
       </summary>
-      <div className="mt-3 space-y-4 text-sm">
+      <div className="mt-1 mb-2 space-y-4 text-sm">
         <p className="text-ink-soft">
           Every pair of players is compared. Finishing ahead counts {Math.round(ELO.alpha * 100)}% and the VP gap{" "}
           {Math.round((1 - ELO.alpha) * 100)}%, measured against what the two ratings predicted. Pairs that don&apos;t

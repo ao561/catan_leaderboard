@@ -14,11 +14,11 @@ export function WinChances({ entries }: { entries: WinChance[] }) {
   const provisional = entries.filter((e) => e.provisional).length;
 
   return (
-    <div>
+    <div className="@container">
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="section-title">Win chances</h2>
         <span className="flex items-center gap-1.5 text-xs text-ink-soft">
-          <span className="inline-block h-3 border-l-2 border-dashed border-ink-soft/60" aria-hidden />
+          <span className="inline-block h-3 border-l-2 border-dashed border-ink-soft" aria-hidden />
           even split ({pct(even)})
         </span>
       </div>
@@ -26,7 +26,7 @@ export function WinChances({ entries }: { entries: WinChance[] }) {
         {rows.map((e) => (
           <li
             key={e.player.id}
-            className="grid grid-cols-[minmax(0,9rem)_1fr_3rem] items-center gap-3 text-sm"
+            className="grid grid-cols-[minmax(0,9rem)_1fr_3rem] items-center gap-3 text-sm @max-[14rem]:grid-cols-[1fr_3rem] @max-[14rem]:[&>:nth-child(2)]:hidden"
             title={`${e.player.name}: rated ${Math.round(e.rating)} → ${pct(e.chance)} chance`}
           >
             <span className="flex min-w-0 items-center gap-2">
@@ -39,7 +39,7 @@ export function WinChances({ entries }: { entries: WinChance[] }) {
                 style={{ width: `${(e.chance / domain) * 100}%` }}
               />
               <span
-                className="absolute -inset-y-1 border-l-2 border-dashed border-ink-soft/60"
+                className="absolute -inset-y-1 border-l-2 border-dashed border-ink-soft"
                 style={{ left: `${(even / domain) * 100}%` }}
                 aria-hidden
               />

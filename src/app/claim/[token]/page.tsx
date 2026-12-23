@@ -44,7 +44,7 @@ export default async function ClaimPage(props: PageProps<"/claim/[token]">) {
   return (
     <div className="mx-auto max-w-md">
       <section className="panel flex flex-col items-center gap-4 p-5 text-center sm:p-8">
-        <p className="font-display text-sm font-bold tracking-[0.25em] text-brick">CLAIM YOUR PLAYER</p>
+        <p className="font-display text-sm font-bold tracking-[0.25em] text-brick-dark">CLAIM YOUR PLAYER</p>
         <PlayerHex player={guest} size={88} />
         <h1 className="panel-title text-3xl">{guest.name}</h1>
         <p className="text-ink-soft">

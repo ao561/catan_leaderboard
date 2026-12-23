@@ -11,7 +11,7 @@ export default function ForgotPasswordPage() {
       <ForgotPasswordForm />
       <p className="mt-4 text-center text-sm text-ink-soft">
         Remembered it?{" "}
-        <Link href="/login" className="link">
+        <Link href="/login" className="link tap">
           Log in
         </Link>
       </p>

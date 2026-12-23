@@ -4,8 +4,8 @@ export type PlayerColor = (typeof PLAYER_COLORS)[number];
 export const COLOR_HEX: Record<PlayerColor, { fill: string; text: string; ring: string }> = {
   red: { fill: "#b8322a", text: "#fff8ec", ring: "#7a1f19" },
   blue: { fill: "#2a5d9c", text: "#fff8ec", ring: "#1a3c66" },
-  white: { fill: "#f4efe2", text: "#3b2a1a", ring: "#a89b80" },
-  orange: { fill: "#e07a1f", text: "#fff8ec", ring: "#9a5212" },
+  white: { fill: "#f4efe2", text: "#3b2a1a", ring: "#857757" },
+  orange: { fill: "#e07a1f", text: "#2a1a0b", ring: "#9a5212" },
   green: { fill: "#2f7a3b", text: "#fff8ec", ring: "#1d4d25" },
   brown: { fill: "#7a4a2a", text: "#fff8ec", ring: "#4d2e19" },
 };

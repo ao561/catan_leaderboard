@@ -40,11 +40,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${cinzel.variable} ${lora.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
+        <a href="#main" className="skip-link">
+          Skip to content
+        </a>
         <Suspense>
           <NavProgress />
         </Suspense>
         <Nav />
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-8 pb-[calc(2.5rem+env(safe-area-inset-bottom))]">
+        <main
+          id="main"
+          tabIndex={-1}
+          className="outline-none mx-auto w-full max-w-6xl flex-1 px-4 pt-8 pb-[calc(2.5rem+env(safe-area-inset-bottom))]"
+        >
           {children}
         </main>
         <InstallHint />

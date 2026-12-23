@@ -114,7 +114,7 @@ export function BoardPhotoControls({ gameId, hasPhoto }: { gameId: string; hasPh
           type="button"
           disabled={busy}
           onClick={() => input.current?.click()}
-          className="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-sand bg-cream/50 px-4 py-5 text-sm font-semibold text-wood transition hover:border-wood disabled:opacity-60"
+          className="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-edge bg-cream/50 px-4 py-5 text-sm font-semibold text-wood transition hover:border-wood disabled:opacity-60"
         >
           <CameraIcon className="h-5 w-5" />
           {status ?? (

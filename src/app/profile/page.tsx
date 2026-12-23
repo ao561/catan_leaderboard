@@ -22,9 +22,9 @@ export default async function ProfilePage(props: PageProps<"/profile">) {
         </div>
       ) : null}
       <section className="panel p-5 sm:p-8">
-        <div className="mb-5 flex items-center justify-between gap-3">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <h1 className="panel-title text-3xl">Your player</h1>
-          <Link href={`/players/${viewer.player.id}`} className="link shrink-0 text-sm">
+          <Link href={`/players/${viewer.player.id}`} className="link tap shrink-0 text-sm">
             View my stats →
           </Link>
         </div>
@@ -34,7 +34,7 @@ export default async function ProfilePage(props: PageProps<"/profile">) {
       <section className="panel-light flex flex-wrap items-center justify-between gap-4 p-4 sm:p-6">
         <div className="min-w-0">
           <p className="label !mb-0">Signed in as</p>
-          <p className="break-words text-ink-soft">{viewer.email}</p>
+          <p className="wrap-anywhere text-ink-soft">{viewer.email}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Link href="/reset-password" className="btn btn-secondary">

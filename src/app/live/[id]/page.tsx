@@ -92,7 +92,7 @@ export default async function LiveGamePage(props: PageProps<"/live/[id]">) {
 
       <section className="panel overflow-hidden">
         <div className="flex flex-col items-center gap-3 border-b-4 border-dashed border-wood/20 bg-brick/10 px-6 py-8 text-center">
-          <span className="inline-flex items-center gap-2 font-display text-sm font-bold tracking-[0.25em] text-brick">
+          <span className="inline-flex items-center gap-2 font-display text-sm font-bold tracking-[0.25em] text-brick-dark">
             <LiveDot /> GAME IN PROGRESS
           </span>
           <h1 className="panel-title text-3xl sm:text-4xl">{host ? `${host.name}'s game` : "Live game"}</h1>
@@ -121,11 +121,14 @@ export default async function LiveGamePage(props: PageProps<"/live/[id]">) {
             <h2 className="section-title mb-3">
               At the table <span className="text-ink-soft">({joined.length}/8)</span>
             </h2>
-            <ul className="grid gap-2 sm:grid-cols-2">
+            <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {joined.map((p) => (
                 <li key={p.id} className="card flex items-center gap-3 p-2.5">
                   <PlayerHex player={p} size={34} />
-                  <Link href={`/players/${p.id}`} className="flex-1 font-semibold hover:underline">
+                  <Link
+                    href={`/players/${p.id}`}
+                    className="tap min-w-0 flex-1 font-semibold wrap-anywhere hover:underline"
+                  >
                     {p.name}
                     {me?.id === p.id ? <span className="ml-1 text-sm font-normal text-ink-soft">(you)</span> : null}
                   </Link>

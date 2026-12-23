@@ -104,7 +104,7 @@ export function LiveActions({
         <div className="rounded-xl border-2 border-wheat bg-wheat/10 p-4 sm:p-6">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="section-title">Final scores</h2>
-            <button className="link text-sm" onClick={() => setFinishing(false)}>
+            <button type="button" className="link tap text-sm" onClick={() => setFinishing(false)}>
               Back
             </button>
           </div>
@@ -130,7 +130,7 @@ export function RemovePlayerButton({ liveId, player }: { liveId: string; player:
           if (res?.error) alert(res.error);
         });
       }}
-      className="flex h-8 w-8 items-center justify-center rounded-full text-lg text-ink-soft/60 hover:bg-brick/10 hover:text-brick"
+      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-xl text-ink-soft hover:bg-brick/10 hover:text-brick-dark"
     >
       ×
     </button>

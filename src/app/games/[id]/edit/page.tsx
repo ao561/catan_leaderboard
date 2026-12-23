@@ -20,7 +20,7 @@ export default async function EditGamePage(props: PageProps<"/games/[id]/edit">)
       <section className="panel p-5 sm:p-8">
         <div className="mb-6 flex items-center justify-between gap-4">
           <h1 className="panel-title text-3xl">Edit game</h1>
-          <Link href={`/games/${id}`} className="link text-sm">
+          <Link href={`/games/${id}`} className="link tap text-sm">
             Cancel
           </Link>
         </div>

@@ -83,7 +83,7 @@ export function InstallHint() {
           <button
             onClick={dismiss}
             aria-label="Dismiss"
-            className="flex h-11 w-9 shrink-0 items-center justify-center text-xl text-ink-soft hover:text-ink"
+            className="flex h-11 w-11 shrink-0 items-center justify-center text-xl text-ink-soft hover:text-ink"
           >
             ×
           </button>

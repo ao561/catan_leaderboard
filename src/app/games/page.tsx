@@ -50,7 +50,7 @@ export default async function GamesPage(props: PageProps<"/games">) {
       <div className="flex flex-wrap items-end justify-between gap-4 text-parchment">
         <div>
           <h1 className="page-title">Game log</h1>
-          <p className="mt-1 text-parchment/85">
+          <p className="mt-1 text-parchment">
             {games.length} {games.length === 1 ? "game" : "games"} recorded
           </p>
         </div>
@@ -64,7 +64,7 @@ export default async function GamesPage(props: PageProps<"/games">) {
           <h2 className="section-title mb-4 flex items-center gap-2.5">
             <LiveDot /> Live games
           </h2>
-          <div className="grid gap-3 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             {liveGames.map((g) => (
               <LiveGameCard
                 key={g.id}
@@ -80,21 +80,26 @@ export default async function GamesPage(props: PageProps<"/games">) {
       <div className="space-y-3">
         <ExpansionFilter basePath="/games" active={expansion} extraParams={{ player: playerId ?? undefined }} />
         {activePlayers.length > 1 ? (
-          <div className="flex flex-wrap items-center gap-2">
-            <Link href={playerHref()} className={`chip ${!playerId ? "chip-on" : ""}`}>
+          <nav aria-label="Filter by player" className="flex flex-wrap items-center gap-2">
+            <Link
+              href={playerHref()}
+              className={`chip tap ${!playerId ? "chip-on" : ""}`}
+              aria-current={!playerId || undefined}
+            >
               Everyone
             </Link>
             {activePlayers.map((p) => (
               <Link
                 key={p.id}
                 href={playerHref(p.id)}
-                className={`chip !py-0 !pl-0.5 ${playerId === p.id ? "chip-on" : ""}`}
+                className={`chip tap !py-0 !pl-0.5 ${playerId === p.id ? "chip-on" : ""}`}
+                aria-current={playerId === p.id || undefined}
               >
                 <PlayerHex player={p} size={26} />
                 {p.name}
               </Link>
             ))}
-          </div>
+          </nav>
         ) : null}
       </div>
 
@@ -111,7 +116,7 @@ export default async function GamesPage(props: PageProps<"/games">) {
           </EmptyBoard>
         ) : (
           <>
-            <div className="grid gap-3 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               {games.slice(0, show).map((g) => (
                 <GameCard key={g.id} game={g} players={players} />
               ))}

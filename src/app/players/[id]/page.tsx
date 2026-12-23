@@ -48,7 +48,7 @@ export default async function PlayerPage(props: PageProps<"/players/[id]">) {
           <PlayerHex player={player} size={104} />
           <div className="text-center md:text-left">
             {rank > 0 ? (
-              <p className="font-display text-sm font-bold tracking-[0.25em] text-brick">RANK #{rank}</p>
+              <p className="font-display text-sm font-bold tracking-[0.25em] text-brick-dark">RANK #{rank}</p>
             ) : null}
             <h1 className="panel-title text-3xl sm:text-4xl">{player.name}</h1>
             <p className="mt-1 text-sm text-ink-soft">
@@ -63,15 +63,17 @@ export default async function PlayerPage(props: PageProps<"/players/[id]">) {
           </div>
         </div>
 
-        <div className="mt-6 grid grid-cols-4 gap-x-1 gap-y-5 sm:mt-8 lg:grid-cols-8">
-          <NumberToken value={rating} label={ratingRank ? `Rating · #${ratingRank}` : "Rating"} hot />
-          <NumberToken value={me.wins} label="Wins" />
-          <NumberToken value={me.games} label="Games" />
-          <NumberToken value={pct(me.winRate)} label="Win rate" />
-          <NumberToken value={me.avgVp.toFixed(1)} label="Avg VP" />
-          <NumberToken value={me.bestStreak} label="Best streak" />
-          <NumberToken value={me.longestRoad} label="Longest Road" />
-          <NumberToken value={me.largestArmy} label="Largest Army" />
+        <div className="@container mt-6 sm:mt-8">
+          <div className="grid grid-cols-4 gap-x-1 gap-y-5 lg:grid-cols-8 @max-[14rem]:grid-cols-2">
+            <NumberToken value={rating} label={ratingRank ? `Rating · #${ratingRank}` : "Rating"} hot />
+            <NumberToken value={me.wins} label="Wins" />
+            <NumberToken value={me.games} label="Games" />
+            <NumberToken value={pct(me.winRate)} label="Win rate" />
+            <NumberToken value={me.avgVp.toFixed(1)} label="Avg VP" />
+            <NumberToken value={me.bestStreak} label="Best streak" />
+            <NumberToken value={me.longestRoad} label="Longest Road" />
+            <NumberToken value={me.largestArmy} label="Largest Army" />
+          </div>
         </div>
       </section>
 
@@ -114,74 +116,78 @@ export default async function PlayerPage(props: PageProps<"/players/[id]">) {
             <VpChart playerId={id} games={games} />
           </section>
 
-          <div className="grid gap-6 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <section className="panel-light p-4 sm:p-6">
               <h2 className="section-title mb-3">Head to head</h2>
-              <table className="table-ledger w-full text-left text-sm">
-                <thead>
-                  <tr>
-                    <th className="py-2">Opponent</th>
-                    <th className="py-2 text-right">Games</th>
-                    <th className="py-2 text-right">{player.name} wins</th>
-                    <th className="py-2 text-right">Their wins</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {h2h.map((r) => (
-                    <tr key={r.opponent.id}>
-                      <td className="py-2">
-                        <PlayerChip player={r.opponent} size={26} />
-                      </td>
-                      <td className="py-2 text-right tabular-nums">{r.games}</td>
-                      <td
-                        className={`py-2 text-right tabular-nums ${r.myWins > r.theirWins ? "font-bold text-forest" : ""}`}
-                      >
-                        {r.myWins}
-                      </td>
-                      <td
-                        className={`py-2 text-right tabular-nums ${r.theirWins > r.myWins ? "font-bold text-brick-dark" : ""}`}
-                      >
-                        {r.theirWins}
-                      </td>
+              <div className="overflow-x-auto">
+                <table className="table-ledger w-full text-left text-sm">
+                  <thead>
+                    <tr>
+                      <th className="py-2">Opponent</th>
+                      <th className="py-2 text-right">Games</th>
+                      <th className="py-2 text-right">{player.name} wins</th>
+                      <th className="py-2 text-right">Their wins</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {h2h.map((r) => (
+                      <tr key={r.opponent.id}>
+                        <td className="py-2">
+                          <PlayerChip player={r.opponent} size={26} />
+                        </td>
+                        <td className="py-2 text-right tabular-nums">{r.games}</td>
+                        <td
+                          className={`py-2 text-right tabular-nums ${r.myWins > r.theirWins ? "font-bold text-forest" : ""}`}
+                        >
+                          {r.myWins}
+                        </td>
+                        <td
+                          className={`py-2 text-right tabular-nums ${r.theirWins > r.myWins ? "font-bold text-brick-dark" : ""}`}
+                        >
+                          {r.theirWins}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </section>
 
             <section className="panel-light p-4 sm:p-6">
               <h2 className="section-title mb-3">By expansion</h2>
-              <table className="table-ledger w-full text-left text-sm">
-                <thead>
-                  <tr>
-                    <th className="py-2">Expansion</th>
-                    <th className="py-2 text-right">Games</th>
-                    <th className="py-2 text-right">Wins</th>
-                    <th className="py-2 text-right">Win rate</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {byExpansion.map((r) => (
-                    <tr key={r.key}>
-                      <td className="py-2">{EXPANSIONS[r.key]}</td>
-                      <td className="py-2 text-right tabular-nums">{r.games}</td>
-                      <td className="py-2 text-right tabular-nums">{r.wins}</td>
-                      <td className="py-2 text-right tabular-nums">{pct(r.wins / r.games)}</td>
+              <div className="overflow-x-auto">
+                <table className="table-ledger w-full text-left text-sm">
+                  <thead>
+                    <tr>
+                      <th className="py-2">Expansion</th>
+                      <th className="py-2 text-right">Games</th>
+                      <th className="py-2 text-right">Wins</th>
+                      <th className="py-2 text-right">Win rate</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {byExpansion.map((r) => (
+                      <tr key={r.key}>
+                        <td className="py-2">{EXPANSIONS[r.key]}</td>
+                        <td className="py-2 text-right tabular-nums">{r.games}</td>
+                        <td className="py-2 text-right tabular-nums">{r.wins}</td>
+                        <td className="py-2 text-right tabular-nums">{pct(r.wins / r.games)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </section>
           </div>
 
           <section className="panel-light p-4 sm:p-6">
-            <div className="mb-4 flex items-center justify-between">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-x-3">
               <h2 className="section-title">Recent games</h2>
-              <Link href={`/games?player=${id}`} className="link text-sm">
+              <Link href={`/games?player=${id}`} className="link tap shrink-0 text-sm">
                 All {games.length} games →
               </Link>
             </div>
-            <div className="grid gap-3 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               {games.slice(0, 6).map((g) => (
                 <GameCard key={g.id} game={g} players={players} />
               ))}

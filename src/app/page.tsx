@@ -46,7 +46,7 @@ export default async function LeaderboardPage(props: PageProps<"/">) {
       <section className="flex items-center justify-between gap-6">
         <div>
           <h1 className="page-title">Who rules the island?</h1>
-          <p className="mt-2 max-w-lg text-parchment/85">
+          <p className="mt-2 max-w-lg text-parchment">
             Every settlement, every robbery and every last-minute Longest Road, recorded for posterity.
           </p>
           <p className="mt-2 font-display text-sm font-bold tracking-wide text-parchment sm:hidden">
@@ -84,59 +84,64 @@ export default async function LeaderboardPage(props: PageProps<"/">) {
       ) : (
         <>
           {/* Podium */}
-          <section className="grid grid-cols-[1fr_1.2fr_1fr] items-end gap-2 sm:gap-4">
-            {podium.map((s, i) => (
-              <Link
-                key={s.player.id}
-                href={`/players/${s.player.id}`}
-                style={{ animationDelay: `${[160, 80, 0][i]}ms` }}
-                className={`rise flex flex-col items-center gap-2 px-1 text-center transition motion-safe:hover:-translate-y-1 sm:gap-3 sm:px-5 ${
-                  i === 0
-                    ? "panel panel-leader order-2 py-5 sm:py-8"
-                    : i === 1
-                      ? "panel-light order-1 py-4 sm:py-6"
-                      : "panel-light order-3 py-3 sm:py-4"
-                }`}
-              >
-                <span className="font-display text-sm font-bold tracking-[0.25em] text-brick">
-                  {["1ST", "2ND", "3RD"][i]}
-                </span>
-                <div className={`relative ${i === 0 ? "mt-3" : ""}`}>
-                  <PlayerHex player={s.player} size={i === 0 ? 76 : 50} />
-                  {i === 0 ? (
-                    <CityIcon className="absolute -top-4 left-1/2 h-7 w-7 -translate-x-1/2 text-wheat drop-shadow" />
-                  ) : null}
-                </div>
-                <span
-                  className={`panel-title max-w-full leading-tight break-words ${i === 0 ? "sm:text-3xl" : "sm:text-xl"} ${
-                    s.player.name.split(/\s+/).some((word) => word.length > 8)
-                      ? "text-xs !tracking-normal"
-                      : i === 0
-                        ? "text-xl"
-                        : "text-base"
+          <section className="@container">
+            {/* Stacked when large text leaves no room for three columns. */}
+            <div className="grid grid-cols-[1fr_1.2fr_1fr] items-end gap-2 sm:gap-4 @max-[15rem]:grid-cols-1">
+              {podium.map((s, i) => (
+                <Link
+                  key={s.player.id}
+                  href={`/players/${s.player.id}`}
+                  style={{ animationDelay: `${[160, 80, 0][i]}ms` }}
+                  className={`rise flex flex-col items-center gap-2 px-1 text-center transition motion-safe:hover:-translate-y-1 @max-[15rem]:order-none sm:gap-3 sm:px-5 ${
+                    i === 0
+                      ? "panel panel-leader order-2 py-5 sm:py-8"
+                      : i === 1
+                        ? "panel-light order-1 py-4 sm:py-6"
+                        : "panel-light order-3 py-3 sm:py-4"
                   }`}
                 >
-                  {s.player.name}
-                </span>
-                <div className="flex flex-col gap-0.5 text-xs sm:flex-row sm:gap-5 sm:text-sm">
-                  <span>
-                    <b className="font-display text-lg text-wood-dark">{s.wins}</b> {s.wins === 1 ? "win" : "wins"}
+                  <span className="font-display text-sm font-bold tracking-[0.25em] text-brick-dark">
+                    {["1ST", "2ND", "3RD"][i]}
                   </span>
-                  <span>
-                    <b className="font-display text-lg text-wood-dark">{s.games}</b> {s.games === 1 ? "game" : "games"}
+                  <div className={`relative ${i === 0 ? "mt-3" : ""}`}>
+                    <PlayerHex player={s.player} size={i === 0 ? 76 : 50} />
+                    {i === 0 ? (
+                      <CityIcon className="absolute -top-4 left-1/2 h-7 w-7 -translate-x-1/2 text-wheat drop-shadow" />
+                    ) : null}
+                  </div>
+                  <span
+                    className={`panel-title max-w-full leading-tight break-words ${i === 0 ? "sm:text-3xl" : "sm:text-xl"} ${
+                      s.player.name.split(/\s+/).some((word) => word.length > 8)
+                        ? "text-xs !tracking-normal"
+                        : i === 0
+                          ? "text-xl"
+                          : "text-base"
+                    }`}
+                  >
+                    {s.player.name}
                   </span>
-                  {rank === "rating" ? (
+                  <div className="flex flex-col gap-0.5 text-xs sm:flex-row sm:gap-5 sm:text-sm">
                     <span>
-                      <b className="font-display text-lg text-wood-dark">{Math.round(ratingOf(s.player.id))}</b> rating
+                      <b className="font-display text-lg text-wood-dark">{s.wins}</b> {s.wins === 1 ? "win" : "wins"}
                     </span>
-                  ) : (
                     <span>
-                      <b className="font-display text-lg text-wood-dark">{pct(s.winRate)}</b>
+                      <b className="font-display text-lg text-wood-dark">{s.games}</b>{" "}
+                      {s.games === 1 ? "game" : "games"}
                     </span>
-                  )}
-                </div>
-              </Link>
-            ))}
+                    {rank === "rating" ? (
+                      <span>
+                        <b className="font-display text-lg text-wood-dark">{Math.round(ratingOf(s.player.id))}</b>{" "}
+                        rating
+                      </span>
+                    ) : (
+                      <span>
+                        <b className="font-display text-lg text-wood-dark">{pct(s.winRate)}</b>
+                      </span>
+                    )}
+                  </div>
+                </Link>
+              ))}
+            </div>
           </section>
 
           {/* Ledger */}
@@ -144,8 +149,12 @@ export default async function LeaderboardPage(props: PageProps<"/">) {
             <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
               <h2 className="section-title">Standings</h2>
               <div className="flex items-center gap-3">
-                <div className="flex items-center gap-1 rounded-full border-2 border-sand bg-cream/70 p-0.5 text-sm font-semibold">
-                  <span className="sr-only pl-2 pr-1 text-xs text-ink-soft sm:not-sr-only sm:pr-1 sm:pl-2">
+                <div
+                  role="group"
+                  aria-label="Rank by"
+                  className="flex items-center gap-1 rounded-full border-2 border-edge bg-cream/70 p-0.5 text-sm font-semibold"
+                >
+                  <span aria-hidden className="hidden pr-1 pl-2 text-xs text-ink-soft sm:inline">
                     Rank by
                   </span>
                   {(["wins", "rating"] as const).map((r) => (
@@ -153,7 +162,8 @@ export default async function LeaderboardPage(props: PageProps<"/">) {
                       key={r}
                       href={rankHref(r)}
                       scroll={false}
-                      className={`rounded-full px-3 py-0.5 ${rank === r ? "bg-wood text-parchment" : "text-wood hover:bg-sand/40"}`}
+                      aria-current={rank === r || undefined}
+                      className={`tap rounded-full px-3 py-1 ${rank === r ? "bg-wood text-parchment" : "text-wood hover:bg-sand/40"}`}
                     >
                       {r === "wins" ? "Wins" : "Rating"}
                     </Link>
@@ -240,11 +250,11 @@ export default async function LeaderboardPage(props: PageProps<"/">) {
           <section className="panel-light p-4 sm:p-6">
             <div className="mb-4 flex items-center justify-between">
               <h2 className="section-title">Recent games</h2>
-              <Link href={expansion ? `/games?expansion=${expansion}` : "/games"} className="link text-sm">
+              <Link href={expansion ? `/games?expansion=${expansion}` : "/games"} className="link tap text-sm">
                 All games →
               </Link>
             </div>
-            <div className="grid gap-3 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               {games.slice(0, 4).map((g) => (
                 <GameCard key={g.id} game={g} players={players} />
               ))}

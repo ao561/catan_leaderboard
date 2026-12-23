@@ -25,6 +25,7 @@ export function GuestTools({ guest, otherGuests }: { guest: Player; otherGuests:
           <div className="flex flex-wrap items-center gap-2">
             <input
               readOnly
+              aria-label="Claim link"
               value={link}
               className="input flex-1 font-mono text-xs"
               onFocus={(e) => e.target.select()}
@@ -68,7 +69,12 @@ export function GuestTools({ guest, otherGuests }: { guest: Player; otherGuests:
             and remove {guest.name}.
           </p>
           <div className="flex flex-wrap items-center gap-2">
-            <select value={target} onChange={(e) => setTarget(e.target.value)} className="input !w-auto">
+            <select
+              value={target}
+              onChange={(e) => setTarget(e.target.value)}
+              aria-label="Guest to merge into"
+              className="input !w-auto"
+            >
               <option value="">Choose a guest…</option>
               {otherGuests.map((p) => (
                 <option key={p.id} value={p.id}>

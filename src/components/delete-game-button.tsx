@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { deleteGame } from "@/app/actions";
+import { Notice } from "@/components/notice";
 
 export function DeleteGameButton({ gameId }: { gameId: string }) {
   const [pending, startTransition] = useTransition();
@@ -23,7 +24,7 @@ export function DeleteGameButton({ gameId }: { gameId: string }) {
       >
         {pending ? "Deleting…" : "Delete game"}
       </button>
-      {error ? <span className="text-sm text-brick-dark">{error}</span> : null}
+      <Notice>{error}</Notice>
     </div>
   );
 }

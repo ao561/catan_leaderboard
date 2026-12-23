@@ -39,7 +39,7 @@ export function PickedPlayer({ player, note, onRemove }: { player: Player; note?
   return (
     <li className="card flex items-center gap-3 p-2.5">
       <PlayerHex player={player} size={30} />
-      <span className="flex-1 font-semibold">
+      <span className="min-w-0 flex-1 font-semibold wrap-anywhere">
         {player.name}
         {note ? <span className="ml-1 text-sm font-normal text-ink-soft">{note}</span> : null}
       </span>
@@ -49,7 +49,7 @@ export function PickedPlayer({ player, note, onRemove }: { player: Player; note?
           onClick={onRemove}
           aria-label={`Remove ${player.name}`}
           title={`Remove ${player.name}`}
-          className="flex h-8 w-8 items-center justify-center rounded-full text-lg text-ink-soft/60 hover:bg-brick/10 hover:text-brick"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-xl text-ink-soft hover:bg-brick/10 hover:text-brick-dark"
         >
           ×
         </button>

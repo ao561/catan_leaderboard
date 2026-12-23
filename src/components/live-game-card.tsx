@@ -21,7 +21,7 @@ export function LiveGameCard({ game, players, isMine }: { game: LiveGame; player
       className="card flex flex-col gap-3 !border-brick/50 p-4 transition hover:!border-brick hover:shadow-md motion-safe:hover:-translate-y-0.5"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-2 font-display text-sm font-bold tracking-wider text-brick">
+        <span className="inline-flex items-center gap-2 font-display text-sm font-bold tracking-wider text-brick-dark">
           <LiveDot /> IN PROGRESS
         </span>
         <ExpansionBadge label={EXPANSIONS[game.expansion]} />
