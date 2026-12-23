@@ -13,7 +13,7 @@ export function CreatePlayerForm({ next = "/" }: { next?: string }) {
       <PlayerFields />
       <Notice>{state?.error}</Notice>
       <button className="btn" disabled={pending}>
-        {pending ? "Building settlement…" : "Create my player"}
+        {pending ? "Creating player…" : "Create my player"}
       </button>
     </form>
   );

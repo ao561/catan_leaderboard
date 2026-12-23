@@ -160,7 +160,7 @@ export function GameForm(props: Props) {
 
   const submitLabel = pending
     ? live
-      ? "Setting up the board…"
+      ? "Starting game…"
       : "Saving…"
     : live
       ? "Start game"
@@ -410,7 +410,7 @@ export function GameForm(props: Props) {
             maxLength={2000}
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            placeholder="Robbed six turns in a row. Never forget."
+            placeholder="Anything worth remembering"
             className="input"
           />
         </div>

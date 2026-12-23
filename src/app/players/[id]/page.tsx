@@ -51,14 +51,18 @@ export default async function PlayerPage(props: PageProps<"/players/[id]">) {
               <p className="font-display text-sm font-bold tracking-[0.25em] text-brick-dark">RANK #{rank}</p>
             ) : null}
             <h1 className="panel-title text-3xl sm:text-4xl">{player.name}</h1>
-            <p className="mt-1 text-sm text-ink-soft">
-              {player.user_id ? "Settler" : "Guest player (not yet claimed)"}
-              {isProvisional(elo.gamesPlayed.get(id) ?? 0) && (elo.gamesPlayed.get(id) ?? 0) > 0
-                ? ` · provisional rating (${elo.gamesPlayed.get(id)}/${ELO.provisionalGames} games)`
-                : ""}
-              {me.lastPlayed
-                ? ` · last played ${new Date(`${me.lastPlayed}T00:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}`
-                : ""}
+            <p className="mt-1 text-sm text-ink-soft first-letter:uppercase">
+              {[
+                player.user_id ? null : "guest player (not yet claimed)",
+                isProvisional(elo.gamesPlayed.get(id) ?? 0) && (elo.gamesPlayed.get(id) ?? 0) > 0
+                  ? `provisional rating (${elo.gamesPlayed.get(id)}/${ELO.provisionalGames} games)`
+                  : null,
+                me.lastPlayed
+                  ? `last played ${new Date(`${me.lastPlayed}T00:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}`
+                  : null,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
             </p>
           </div>
         </div>

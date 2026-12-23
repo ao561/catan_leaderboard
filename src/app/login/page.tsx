@@ -15,7 +15,7 @@ export default async function LoginPage(props: PageProps<"/login">) {
   if (await getViewer()) redirect(next ?? "/");
 
   return (
-    <AuthShell title="Welcome back, settler" subtitle="Log in to record games and update scores.">
+    <AuthShell title="Log in" subtitle="Record games and update scores.">
       {sp.error === "confirm" ? (
         <Notice className="mb-4">
           That confirmation link didn&apos;t work. It may have expired. Try logging in, or sign up again.

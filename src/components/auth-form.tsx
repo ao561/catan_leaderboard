@@ -45,20 +45,20 @@ export function AuthForm({ mode, next }: { mode: "login" | "signup"; next?: stri
       <Notice tone="success">{state?.message}</Notice>
 
       <button type="submit" className="btn w-full" disabled={pending}>
-        {pending ? "Rolling the dice…" : mode === "login" ? "Log in" : "Create account"}
+        {mode === "login" ? (pending ? "Logging in…" : "Log in") : pending ? "Creating account…" : "Create account"}
       </button>
 
       <p className="text-center text-sm text-ink-soft">
         {mode === "login" ? (
           <>
-            New to the island?{" "}
+            No account yet?{" "}
             <Link href={`/signup${next ? `?next=${encodeURIComponent(next)}` : ""}`} className="link tap">
               Create an account
             </Link>
           </>
         ) : (
           <>
-            Already settled?{" "}
+            Already have an account?{" "}
             <Link href={`/login${next ? `?next=${encodeURIComponent(next)}` : ""}`} className="link tap">
               Log in
             </Link>

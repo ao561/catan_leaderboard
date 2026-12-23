@@ -6,7 +6,7 @@ export function AuthShell({
   children,
 }: {
   title: string;
-  subtitle: string;
+  subtitle?: string;
   children: React.ReactNode;
 }) {
   return (
@@ -15,7 +15,7 @@ export function AuthShell({
         <div className="mb-6 flex flex-col items-center gap-3 text-center">
           <ResourceStrip size={34} />
           <h1 className="panel-title text-3xl">{title}</h1>
-          <p className="text-ink-soft">{subtitle}</p>
+          {subtitle ? <p className="text-ink-soft">{subtitle}</p> : null}
         </div>
         {children}
       </div>

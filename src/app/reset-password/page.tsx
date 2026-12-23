@@ -13,7 +13,7 @@ export default async function ResetPasswordPage() {
   if (!viewer) redirect("/login?error=reset");
 
   return (
-    <AuthShell title="Set a new password" subtitle={viewer.email ? `For ${viewer.email}` : "Choose something memorable."}>
+    <AuthShell title="Set a new password" subtitle={viewer.email ? `For ${viewer.email}` : undefined}>
       <NewPasswordForm />
     </AuthShell>
   );

@@ -57,7 +57,7 @@ export async function Nav() {
             ) : (
               <Link href="/onboarding" className={`${navLink} underline underline-offset-4`}>
                 <span className="sm:hidden">Set up</span>
-                <span className="hidden sm:inline">Choose your player</span>
+                <span className="hidden sm:inline">Set up your player</span>
               </Link>
             )
           ) : (

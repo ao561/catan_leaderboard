@@ -12,7 +12,7 @@ export default async function SignupPage(props: PageProps<"/signup">) {
   const next = typeof sp.next === "string" ? safeNext(sp.next) : undefined;
   if (await getViewer()) redirect(next ?? "/");
   return (
-    <AuthShell title="Join the island" subtitle="Create an account, then set up your player.">
+    <AuthShell title="Create an account" subtitle="You'll set up your player next.">
       <AuthForm mode="signup" next={next} />
     </AuthShell>
   );

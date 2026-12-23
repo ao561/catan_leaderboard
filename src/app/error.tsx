@@ -2,18 +2,17 @@
 
 import { MessagePanel } from "@/components/message-panel";
 
-export default function Error({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+export default function Error({ reset }: { reset: () => void }) {
   return (
     <MessagePanel
-      title="You rolled a 7"
-      emoji="🎲"
+      title="Something went wrong"
       action={
         <button onClick={reset} className="btn">
-          Roll again
+          Try again
         </button>
       }
     >
-      Something went wrong: {error.message}
+      This page couldn&apos;t be loaded.
     </MessagePanel>
   );
 }

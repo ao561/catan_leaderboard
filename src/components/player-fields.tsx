@@ -31,7 +31,7 @@ export function PlayerFields({
             value={name}
             onChange={(e) => setName(e.target.value)}
             className="input"
-            placeholder="e.g. Robber Baron"
+            placeholder="e.g. Alex"
           />
         </div>
       </div>

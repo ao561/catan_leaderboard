@@ -46,16 +46,13 @@ export default async function LeaderboardPage(props: PageProps<"/">) {
       <section className="flex items-center justify-between gap-6">
         <div>
           <h1 className="page-title">Who rules the island?</h1>
-          <p className="mt-2 max-w-lg text-parchment">
-            Every settlement, every robbery and every last-minute Longest Road, recorded for posterity.
-          </p>
           <p className="mt-2 font-display text-sm font-bold tracking-wide text-parchment sm:hidden">
-            {games.length} {games.length === 1 ? "game" : "games"} · {stats.length} settlers
+            {games.length} {games.length === 1 ? "game" : "games"} · {stats.length} players
           </p>
         </div>
         <div className="hidden gap-4 sm:flex">
           <NumberToken value={games.length} label="Games" hot onSea />
-          <NumberToken value={stats.length} label="Settlers" onSea />
+          <NumberToken value={stats.length} label="Players" onSea />
         </div>
       </section>
 

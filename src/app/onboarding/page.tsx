@@ -4,7 +4,7 @@ import { getViewer } from "@/lib/data";
 import { safeNext } from "@/lib/safe-next";
 import { CreatePlayerForm } from "@/components/onboarding-forms";
 
-export const metadata: Metadata = { title: "Choose your player" };
+export const metadata: Metadata = { title: "Set up your player" };
 
 export default async function OnboardingPage(props: PageProps<"/onboarding">) {
   const sp = await props.searchParams;
@@ -16,8 +16,8 @@ export default async function OnboardingPage(props: PageProps<"/onboarding">) {
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <div className="text-center text-parchment">
-        <h1 className="page-title">Choose your settler</h1>
-        <p className="mt-2 text-parchment">You&apos;re logged in. Now set up the player you&apos;ll appear as.</p>
+        <h1 className="page-title">Set up your player</h1>
+        <p className="mt-2 text-parchment">This is how you&apos;ll appear on the leaderboard.</p>
       </div>
 
       <section className="panel-light p-4 sm:p-6">
