@@ -11,6 +11,8 @@ import { LiveUpdates } from "@/components/live-updates";
 
 export const metadata: Metadata = { title: "Games" };
 
+const PAGE_SIZE = 30;
+
 export default async function GamesPage(props: PageProps<"/games">) {
   const sp = await props.searchParams;
   const expansion = isExpansion(sp.expansion) ? sp.expansion : null;
@@ -24,6 +26,15 @@ export default async function GamesPage(props: PageProps<"/games">) {
   ]);
   const games = filterGames(allGames, { expansion, playerId });
   const activePlayers = players.filter((p) => allGames.some((g) => g.game_players.some((gp) => gp.player_id === p.id)));
+
+  const show = Math.max(PAGE_SIZE, Math.floor(Number(sp.show)) || 0);
+  const olderHref = () => {
+    const params = new URLSearchParams();
+    if (expansion) params.set("expansion", expansion);
+    if (playerId) params.set("player", playerId);
+    params.set("show", String(show + PAGE_SIZE));
+    return `/games?${params}`;
+  };
 
   const playerHref = (id?: string) => {
     const params = new URLSearchParams();
@@ -106,11 +117,21 @@ export default async function GamesPage(props: PageProps<"/games">) {
             </p>
           </EmptyBoard>
         ) : (
-          <div className="grid gap-3 md:grid-cols-2">
-            {games.map((g) => (
-              <GameCard key={g.id} game={g} players={players} />
-            ))}
-          </div>
+          <>
+            <div className="grid gap-3 md:grid-cols-2">
+              {games.slice(0, show).map((g) => (
+                <GameCard key={g.id} game={g} players={players} />
+              ))}
+            </div>
+            {games.length > show ? (
+              <div className="mt-5 flex flex-col items-center gap-2 text-sm text-ink-soft">
+                <Link href={olderHref()} scroll={false} className="btn btn-secondary">
+                  Show older games
+                </Link>
+                Showing the latest {show} of {games.length}
+              </div>
+            ) : null}
+          </>
         )}
       </section>
     </div>

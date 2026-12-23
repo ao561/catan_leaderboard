@@ -1,7 +1,22 @@
 import "server-only";
+import { unstable_cache } from "next/cache";
 import { cache } from "react";
+import { createPublicClient } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
 import type { Game, LiveGame, Player } from "@/lib/types";
+
+/**
+ * Players and recorded games are the same for everyone, so they're kept in a
+ * cache shared by all visitors. The actions that change them clear it straight
+ * away with updateTag(). The time limit only matters for changes made outside
+ * the app, such as in the Supabase dashboard.
+ *
+ * Never cache anything here that depends on who is asking.
+ */
+export const PLAYERS_TAG = "players";
+export const GAMES_TAG = "games";
+const CACHE_SECONDS = 60;
+const database = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 
 /** The logged-in user (verified) and their linked player, if any. */
 export const getViewer = cache(async () => {
@@ -10,31 +25,50 @@ export const getViewer = cache(async () => {
   const claims = data?.claims;
   if (!claims?.sub) return null;
 
-  const { data: player } = await supabase
-    .from("players")
-    .select("*")
-    .eq("user_id", claims.sub)
-    .maybeSingle<Player>();
+  const player = (await getPlayers()).find((p) => p.user_id === claims.sub) ?? null;
 
   return { userId: claims.sub, email: (claims.email as string | undefined) ?? null, player };
 });
 
-export const getPlayers = cache(async (): Promise<Player[]> => {
-  const supabase = await createClient();
-  const { data, error } = await supabase.from("players").select("*").order("name");
+async function fetchPlayers(): Promise<Player[]> {
+  const { data, error } = await createPublicClient().from("players").select("*").order("name");
   if (error) throw new Error(error.message);
   return (data ?? []) as Player[];
-});
+}
 
-export const getGames = cache(async (): Promise<Game[]> => {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("games")
-    .select("*, game_players(player_id, victory_points)")
-    .order("played_on", { ascending: false })
-    .order("created_at", { ascending: false });
-  if (error) throw new Error(error.message);
-  return (data ?? []) as Game[];
+const PAGE = 1000; // the most rows Supabase returns at once
+
+async function fetchGames(): Promise<Game[]> {
+  const supabase = createPublicClient();
+  const games: Game[] = [];
+  for (;;) {
+    const { data, error } = await supabase
+      .from("games")
+      .select("*, game_players(player_id, victory_points)")
+      .order("played_on", { ascending: false })
+      .order("created_at", { ascending: false })
+      .order("id")
+      .range(games.length, games.length + PAGE - 1);
+    if (error) throw new Error(error.message);
+    games.push(...((data ?? []) as Game[]));
+    if (!data || data.length < PAGE) return games;
+  }
+}
+
+/** Every player, by name. */
+export const getPlayers = cache(
+  unstable_cache(fetchPlayers, ["players", database], { tags: [PLAYERS_TAG], revalidate: CACHE_SECONDS }),
+);
+
+/** Every recorded game, newest first. */
+export const getGames = cache(
+  unstable_cache(fetchGames, ["games", database], { tags: [GAMES_TAG], revalidate: CACHE_SECONDS }),
+);
+
+/** Every recorded game, making sure this one is included even if it was only just saved. */
+export const getGamesWith = cache(async (id: string): Promise<Game[]> => {
+  const [games, game] = await Promise.all([getGames(), getGame(id)]);
+  return !game || games.some((g) => g.id === id) ? games : fetchGames();
 });
 
 export const getGame = cache(async (id: string): Promise<Game | null> => {

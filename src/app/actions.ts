@@ -1,9 +1,10 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { BOARD_PHOTO_BUCKET, isBoardPhotoPathFor } from "@/lib/photos";
+import { GAMES_TAG, PLAYERS_TAG } from "@/lib/data";
 import { safeNext } from "@/lib/safe-next";
 import { createClient } from "@/lib/supabase/server";
 import { isExpansion, PLAYER_COLORS, type PlayerColor } from "@/lib/types";
@@ -134,6 +135,7 @@ export async function createMyPlayer(_: FormState, formData: FormData): Promise<
     return { error: friendlyError(error) };
   }
 
+  updateTag(PLAYERS_TAG);
   revalidatePath("/", "layout");
   redirect(safeNext(formData.get("next")));
 }
@@ -160,6 +162,8 @@ export async function claimWithToken(token: string): Promise<FormState> {
   const { data, error } = await supabase.rpc("claim_with_token", { p_token: token });
   if (error) return { error: friendlyError(error) };
 
+  updateTag(PLAYERS_TAG);
+  updateTag(GAMES_TAG);
   revalidatePath("/", "layout");
   redirect(`/players/${data as string}`);
 }
@@ -173,6 +177,8 @@ export async function mergeGuests(sourceId: string, targetId: string): Promise<F
   const { error } = await supabase.rpc("merge_guests", { p_source: sourceId, p_target: targetId });
   if (error) return { error: friendlyError(error) };
 
+  updateTag(PLAYERS_TAG);
+  updateTag(GAMES_TAG);
   revalidatePath("/", "layout");
   redirect(`/players/${targetId}`);
 }
@@ -192,6 +198,7 @@ export async function updateMyPlayer(_: FormState, formData: FormData): Promise<
   if (error) return { error: friendlyError(error) };
   if (!data?.length) return { error: "You don't have a player yet." };
 
+  updateTag(PLAYERS_TAG);
   revalidatePath("/", "layout");
   return { message: "Saved." };
 }
@@ -234,6 +241,7 @@ export async function saveGame(input: GameInput): Promise<{ error?: string }> {
   });
   if (error) return { error: friendlyError(error) };
 
+  updateTag(GAMES_TAG);
   revalidatePath("/", "layout");
   redirect(`/games/${data as string}`);
 }
@@ -248,6 +256,7 @@ export async function deleteGame(gameId: string): Promise<{ error?: string }> {
   // The photo's game is gone now, which the storage rules allow us to clean up.
   if (game?.photo_path) await supabase.storage.from(BOARD_PHOTO_BUCKET).remove([game.photo_path]);
 
+  updateTag(GAMES_TAG);
   revalidatePath("/", "layout");
   redirect("/games");
 }
@@ -268,6 +277,7 @@ export async function setGamePhoto(gameId: string, path: string): Promise<{ erro
   }
   if (previous) await supabase.storage.from(BOARD_PHOTO_BUCKET).remove([previous as string]);
 
+  updateTag(GAMES_TAG);
   revalidatePath("/games", "layout");
   return {};
 }
@@ -281,6 +291,7 @@ export async function removeGamePhoto(gameId: string): Promise<{ error?: string 
   if (error) return { error: friendlyError(error) };
   if (previous) await supabase.storage.from(BOARD_PHOTO_BUCKET).remove([previous as string]);
 
+  updateTag(GAMES_TAG);
   revalidatePath("/games", "layout");
   return {};
 }
@@ -372,6 +383,7 @@ export async function finishLiveGame(liveId: string, input: GameInput): Promise<
   });
   if (error) return { error: friendlyError(error) };
 
+  updateTag(GAMES_TAG);
   revalidatePath("/", "layout");
   redirect(`/games/${data as string}`);
 }

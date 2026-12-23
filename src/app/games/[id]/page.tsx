@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { canEditGame, getGame, getGames, getPlayers, getViewer } from "@/lib/data";
+import { canEditGame, getGame, getGamesWith, getPlayers, getViewer } from "@/lib/data";
 import { formatDate, standings } from "@/lib/stats";
 import { computeElo, formatDelta, winChances } from "@/lib/elo";
 import { RatingBreakdown } from "@/components/rating-breakdown";
@@ -26,7 +26,7 @@ export async function generateMetadata(props: PageProps<"/games/[id]">): Promise
 
 export default async function GamePage(props: PageProps<"/games/[id]">) {
   const { id } = await props.params;
-  const [game, players, viewer, allGames] = await Promise.all([getGame(id), getPlayers(), getViewer(), getGames()]);
+  const [game, players, viewer, allGames] = await Promise.all([getGame(id), getPlayers(), getViewer(), getGamesWith(id)]);
   const elo = computeElo(allGames, players);
   const ratingChange = elo.deltas.get(id);
   const ratingBreakdown = elo.breakdown.get(id);

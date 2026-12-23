@@ -2,8 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
-import type { RealtimePostgresChangesPayload } from "@supabase/supabase-js";
-import { getBrowserClient } from "@/lib/supabase/client";
+import type { RealtimePostgresChangesPayload } from "@supabase/realtime-js";
+import { getRealtimeClient } from "@/lib/supabase/live";
 
 type Row = Record<string, unknown>;
 
@@ -22,11 +22,11 @@ export function LiveUpdates({ gameId, fallbackSeconds = 30 }: { gameId?: string;
       timer.current = setTimeout(() => router.refresh(), 150);
     };
 
-    const supabase = getBrowserClient();
+    const realtime = getRealtimeClient();
     const matches = (row: Row | undefined, key: string) => !gameId || row?.[key] === gameId;
 
     // DELETE events can't be filtered server-side, so those are checked here.
-    const channel = supabase
+    const channel = realtime
       .channel(`live:${gameId ?? "all"}`)
       .on(
         "postgres_changes",
@@ -66,7 +66,7 @@ export function LiveUpdates({ gameId, fallbackSeconds = 30 }: { gameId?: string;
     document.addEventListener("visibilitychange", onVisible);
 
     return () => {
-      supabase.removeChannel(channel);
+      realtime.removeChannel(channel);
       clearInterval(poll);
       document.removeEventListener("visibilitychange", onVisible);
       if (timer.current) clearTimeout(timer.current);

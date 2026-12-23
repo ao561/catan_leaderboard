@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getBrowserClient } from "@/lib/supabase/client";
+import { countLiveGames, getRealtimeClient } from "@/lib/supabase/live";
 
 /**
  * Red dot on the Games tab while any game is live. Starts from the server's
@@ -11,23 +11,20 @@ export function LiveGamesDot({ initialCount }: { initialCount: number }) {
   const [count, setCount] = useState(initialCount);
 
   useEffect(() => {
-    const supabase = getBrowserClient();
+    const realtime = getRealtimeClient();
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
 
     const recount = () => {
       clearTimeout(timer);
       timer = setTimeout(async () => {
-        const { count: live, error } = await supabase
-          .from("live_games")
-          .select("id", { count: "exact", head: true })
-          .is("finished_game_id", null);
-        if (!cancelled && !error && live !== null) setCount(live);
+        const live = await countLiveGames();
+        if (!cancelled && live !== null) setCount(live);
       }, 150);
     };
 
     // Starting, finishing and cancelling a game all change live_games.
-    const channel = supabase
+    const channel = realtime
       .channel("nav-live-games-dot")
       .on("postgres_changes", { event: "*", schema: "public", table: "live_games" }, recount)
       .subscribe();
@@ -40,7 +37,7 @@ export function LiveGamesDot({ initialCount }: { initialCount: number }) {
       clearTimeout(timer);
       clearInterval(poll);
       document.removeEventListener("visibilitychange", onVisible);
-      supabase.removeChannel(channel);
+      realtime.removeChannel(channel);
     };
   }, []);
 

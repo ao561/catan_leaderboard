@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Cinzel, Lora } from "next/font/google";
+import { Suspense } from "react";
 import { Nav } from "@/components/nav";
+import { NavProgress } from "@/components/nav-progress";
 import { InstallHint } from "@/components/install-hint";
 import "./globals.css";
 
@@ -38,6 +40,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${cinzel.variable} ${lora.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
+        <Suspense>
+          <NavProgress />
+        </Suspense>
         <Nav />
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-8 pb-[calc(2.5rem+env(safe-area-inset-bottom))]">
           {children}

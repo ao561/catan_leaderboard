@@ -37,6 +37,24 @@ body {
   background-attachment: fixed;
 }
 
+/* Fast at first, then slowing, so it never claims to be finished. */
+.nav-progress {
+  animation: nav-progress 8s cubic-bezier(0.05, 0.8, 0.2, 1) forwards;
+}
+@keyframes nav-progress {
+  from {
+    transform: scaleX(0.08);
+  }
+  to {
+    transform: scaleX(0.95);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-progress {
+    animation: none;
+  }
+}
+
 @layer components {
   /* A parchment card in a wooden frame. */
   .panel {
