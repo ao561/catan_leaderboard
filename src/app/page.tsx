@@ -15,6 +15,7 @@ import {
 } from "@/components/catan";
 import { ExpansionFilter } from "@/components/filter-chips";
 import { GameCard } from "@/components/game-card";
+import { StandingsList } from "@/components/standings-list";
 
 export default async function LeaderboardPage(props: PageProps<"/">) {
   const sp = await props.searchParams;
@@ -40,11 +41,11 @@ export default async function LeaderboardPage(props: PageProps<"/">) {
   return (
     <div className="space-y-8">
       {/* Hero */}
-      <section className="panel overflow-hidden px-6 py-8 sm:px-10">
-        <div className="flex flex-col items-center gap-6 text-center md:flex-row md:justify-between md:text-left">
+      <section className="panel overflow-hidden px-5 py-5 sm:px-10 sm:py-8">
+        <div className="flex flex-col items-center gap-4 text-center sm:gap-6 md:flex-row md:justify-between md:text-left">
           <div>
             <p className="font-display text-sm font-bold tracking-[0.3em] text-brick">THE GREAT LEDGER</p>
-            <h1 className="panel-title mt-1 text-4xl sm:text-5xl">Who rules the island?</h1>
+            <h1 className="panel-title mt-1 text-3xl sm:text-5xl">Who rules the island?</h1>
             <p className="mt-3 max-w-lg text-ink-soft">
               Every settlement, every robbery and every last-minute Longest Road, recorded for posterity.
             </p>
@@ -99,7 +100,13 @@ export default async function LeaderboardPage(props: PageProps<"/">) {
                     <CityIcon className="absolute -top-4 left-1/2 h-7 w-7 -translate-x-1/2 text-wheat drop-shadow" />
                   ) : null}
                 </div>
-                <span className="panel-title max-w-full truncate text-base sm:text-xl">{s.player.name}</span>
+                <span
+                  className={`panel-title max-w-full leading-tight break-words sm:text-xl ${
+                    s.player.name.split(/\s+/).some((word) => word.length > 8) ? "text-xs !tracking-normal" : "text-base"
+                  }`}
+                >
+                  {s.player.name}
+                </span>
                 <div className="flex flex-col gap-0.5 text-xs sm:flex-row sm:gap-5 sm:text-sm">
                   <span>
                     <b className="font-display text-lg text-wood-dark">{s.wins}</b> {s.wins === 1 ? "win" : "wins"}
@@ -122,12 +129,12 @@ export default async function LeaderboardPage(props: PageProps<"/">) {
           </section>
 
           {/* Ledger */}
-          <section className="panel p-4 sm:p-6">
-            <div className="mb-4 flex items-center justify-between gap-4">
-              <h2 className="panel-title text-2xl">Standings</h2>
+          <section className="panel p-3 sm:p-6">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+              <h2 className="panel-title text-xl sm:text-2xl">Standings</h2>
               <div className="flex items-center gap-3">
                 <div className="flex items-center gap-1 rounded-full border-2 border-sand bg-[#fffaf0]/70 p-0.5 text-sm font-semibold">
-                  <span className="pl-2 pr-1 text-xs text-ink-soft">Rank by</span>
+                  <span className="sr-only pl-2 pr-1 text-xs text-ink-soft sm:not-sr-only sm:pr-1 sm:pl-2">Rank by</span>
                   {(["wins", "rating"] as const).map((r) => (
                     <Link
                       key={r}
@@ -144,8 +151,18 @@ export default async function LeaderboardPage(props: PageProps<"/">) {
                 </span>
               </div>
             </div>
-            <div className="overflow-x-auto">
-              <table className="table-ledger w-full min-w-[700px] text-left">
+            <div className="md:hidden">
+              <StandingsList
+                rank={rank}
+                rows={stats.map((s) => ({
+                  stats: s,
+                  rating: ratingOf(s.player.id),
+                  provisional: isProvisional(elo.gamesPlayed.get(s.player.id) ?? 0),
+                }))}
+              />
+            </div>
+            <div className="hidden overflow-x-auto md:block">
+              <table className="table-ledger w-full min-w-[640px] text-left">
                 <thead>
                   <tr>
                     <th className="py-2 pr-2">#</th>

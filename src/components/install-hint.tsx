@@ -50,38 +50,42 @@ export function InstallHint() {
   };
 
   return (
-    <div className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-50 mx-auto max-w-md">
-      <div className="panel flex items-center gap-3 p-3 !border-4">
-        <Image src="/icon-192.png" alt="" width={44} height={44} className="rounded-lg" />
-        <div className="flex-1 text-sm">
-          <p className="font-display font-bold text-wood-dark">Install Catan Leaderboard</p>
-          {mode === "ios" ? (
-            <p className="text-ink-soft">
-              Tap <ShareGlyph /> <b>Share</b>, then <b>Add to Home Screen</b>.
-            </p>
-          ) : (
-            <p className="text-ink-soft">Open it like an app, straight from your home screen.</p>
-          )}
-        </div>
-        {mode === "prompt" ? (
-          <button
-            className="btn !px-3 !py-1.5 text-sm"
-            onClick={async () => {
-              if (!deferred) return;
-              await deferred.prompt();
-              await deferred.userChoice;
-              setDeferred(null);
-              setMode("none");
-            }}
-          >
-            Install
+    <>
+      {/* Room at the end of the page, so everything can be scrolled clear of the hint. */}
+      <div aria-hidden className="h-[calc(6rem+env(safe-area-inset-bottom))] shrink-0" />
+      <div className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-50 mx-auto max-w-md">
+        <div className="panel flex items-center gap-2.5 p-2 !border-4 sm:gap-3 sm:p-3">
+          <Image src="/icon-192.png" alt="" width={40} height={40} className="rounded-lg" />
+          <div className="min-w-0 flex-1 text-sm leading-snug">
+            <p className="font-display font-bold text-wood-dark">Install the app</p>
+            {mode === "ios" ? (
+              <p className="text-ink-soft">
+                Tap <ShareGlyph /> <b>Share</b>, then <b>Add to Home Screen</b>.
+              </p>
+            ) : (
+              <p className="text-ink-soft">Open it from your home screen.</p>
+            )}
+          </div>
+          {mode === "prompt" ? (
+            <button
+              className="btn !px-3 !py-1.5 text-sm"
+              onClick={async () => {
+                if (!deferred) return;
+                await deferred.prompt();
+                await deferred.userChoice;
+                setDeferred(null);
+                dismiss(); // whatever they chose, don't ask again
+              }}
+            >
+              Install
+            </button>
+          ) : null}
+          <button onClick={dismiss} aria-label="Dismiss" className="flex h-11 w-9 shrink-0 items-center justify-center text-xl text-ink-soft hover:text-ink">
+            ×
           </button>
-        ) : null}
-        <button onClick={dismiss} aria-label="Dismiss" className="px-1 text-xl text-ink-soft/70 hover:text-ink">
-          ×
-        </button>
+        </div>
       </div>
-    </div>
+    </>
   );
 }
 

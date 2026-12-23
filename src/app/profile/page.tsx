@@ -30,10 +30,10 @@ export default async function ProfilePage(props: PageProps<"/profile">) {
         <ProfileForm player={viewer.player} />
       </section>
 
-      <section className="panel flex items-center justify-between gap-4 p-6">
-        <div>
+      <section className="panel flex flex-wrap items-center justify-between gap-4 p-6">
+        <div className="min-w-0">
           <p className="label !mb-0">Signed in as</p>
-          <p className="text-ink-soft">{viewer.email}</p>
+          <p className="break-words text-ink-soft">{viewer.email}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Link href="/reset-password" className="btn btn-secondary">

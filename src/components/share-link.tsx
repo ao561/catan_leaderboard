@@ -15,7 +15,7 @@ export function ShareLink({ path, title }: { path: string; title: string }) {
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <input readOnly value={url} onFocus={(e) => e.target.select()} className="input flex-1 font-mono text-xs" />
+      <input readOnly value={url} onFocus={(e) => e.target.select()} className="input basis-full font-mono text-xs sm:flex-1" />
       <button
         type="button"
         className="btn btn-secondary !py-2 text-sm"

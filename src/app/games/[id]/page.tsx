@@ -95,7 +95,7 @@ export default async function GamePage(props: PageProps<"/games/[id]">) {
           </div>
         </div>
 
-        <div className="p-5 sm:p-8">
+        <div className="p-4 sm:p-8">
           <h2 className="panel-title mb-3 text-xl">Final standings</h2>
           {pregame
             ? (() => {
@@ -124,32 +124,35 @@ export default async function GamePage(props: PageProps<"/games/[id]">) {
               return (
                 <li
                   key={gp.player_id}
-                  className={`flex items-center gap-3 rounded-xl border-2 p-3 ${
+                  className={`flex items-center gap-2 rounded-xl border-2 p-2.5 sm:gap-3 sm:p-3 ${
                     isWinner ? "border-wheat bg-wheat/15" : "border-sand bg-[#fffaf0]/60"
                   }`}
                 >
-                  <span className="w-6 text-center font-display font-bold text-wood">{i + 1}</span>
+                  <span className="w-4 shrink-0 text-center font-display font-bold text-wood sm:w-6">{i + 1}</span>
                   <PlayerHex player={p} size={36} />
-                  <Link href={`/players/${p.id}`} className="flex-1 font-semibold hover:underline">
-                    {p.name}
-                  </Link>
-                  <span className="flex items-center gap-2">
-                    {isWinner ? <CityIcon className="h-5 w-5 text-wheat" title="Winner" /> : null}
-                    {game.longest_road_id === p.id ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-brick/10 px-2 py-0.5 text-xs font-semibold text-brick-dark">
-                        <RoadIcon className="h-3.5 w-3.5" /> Longest Road
-                      </span>
-                    ) : null}
-                    {game.largest_army_id === p.id ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-ore/15 px-2 py-0.5 text-xs font-semibold text-ink">
-                        <KnightIcon className="h-3.5 w-3.5" /> Largest Army
-                      </span>
-                    ) : null}
-                  </span>
+                  {/* On phones the awards sit under the name so the score always fits. */}
+                  <div className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+                    <Link href={`/players/${p.id}`} className="font-semibold break-words hover:underline">
+                      {p.name}
+                    </Link>
+                    <span className="flex flex-wrap items-center gap-1.5 empty:hidden sm:gap-2">
+                      {isWinner ? <CityIcon className="h-5 w-5 text-wheat" title="Winner" /> : null}
+                      {game.longest_road_id === p.id ? (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-brick/10 px-1.5 py-0.5 text-[0.6875rem] sm:px-2 sm:text-xs font-semibold text-brick-dark">
+                          <RoadIcon className="h-3.5 w-3.5" /> Longest Road
+                        </span>
+                      ) : null}
+                      {game.largest_army_id === p.id ? (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-ore/15 px-1.5 py-0.5 text-[0.6875rem] sm:px-2 sm:text-xs font-semibold text-ink">
+                          <KnightIcon className="h-3.5 w-3.5" /> Largest Army
+                        </span>
+                      ) : null}
+                    </span>
+                  </div>
                   {ratingChange?.has(p.id) ? (
                     <span
                       title="Rating change from this game"
-                      className={`w-11 text-right font-display text-sm font-bold tabular-nums ${
+                      className={`w-9 shrink-0 text-right font-display text-sm font-bold tabular-nums ${
                         ratingChange.get(p.id)! > 0.5
                           ? "text-forest"
                           : ratingChange.get(p.id)! < -0.5
@@ -160,7 +163,7 @@ export default async function GamePage(props: PageProps<"/games/[id]">) {
                       {formatDelta(ratingChange.get(p.id)!)}
                     </span>
                   ) : null}
-                  <span className="token h-11 w-11 text-lg" title="Victory points">
+                  <span className="token h-11 w-11 shrink-0 text-lg" title="Victory points">
                     <span className={isWinner ? "text-brick" : ""}>{gp.victory_points}</span>
                   </span>
                 </li>
