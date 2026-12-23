@@ -45,8 +45,8 @@ export function LiveGamesDot({ initialCount }: { initialCount: number }) {
   const label = count === 1 ? "A game is in progress" : `${count} games in progress`;
   return (
     <span className="absolute -top-1 -right-2.5 flex h-2.5 w-2.5" title={label}>
-      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#ff5a36] opacity-70" />
-      <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#ff5a36] ring-2 ring-wood" />
+      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-live opacity-70" />
+      <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-live ring-2 ring-wood" />
       <span className="sr-only">({label})</span>
     </span>
   );

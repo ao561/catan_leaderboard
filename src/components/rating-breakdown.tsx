@@ -23,7 +23,7 @@ export function RatingBreakdown({
   const anyProvisional = outcome.some((o) => o.pairs.some((p) => p.k > ELO.kEstablished));
 
   return (
-    <details className="group mt-6 rounded-xl border-2 border-sand bg-[#fffaf0]/50 p-4">
+    <details className="card group mt-6 p-4">
       <summary className="cursor-pointer list-none font-display text-sm font-bold tracking-wide text-wood">
         <span className="inline-block transition group-open:rotate-90">▸</span> How the rating changes were worked out
       </summary>
@@ -42,13 +42,13 @@ export function RatingBreakdown({
             return (
               <li key={id}>
                 <div className="flex items-center gap-2">
-                  <PlayerHex player={p} size={22} />
+                  <PlayerHex player={p} size={26} />
                   <span className="font-semibold">{p.name}</span>
                   <span className={`ml-auto font-display font-bold tabular-nums ${tone(o.delta)}`}>
                     {signed(o.delta)}
                   </span>
                 </div>
-                <ul className="mt-1 flex flex-wrap gap-1.5 pl-7">
+                <ul className="mt-1 flex flex-wrap gap-1.5 pl-8">
                   {o.pairs.map((pair) => {
                     const opp = players.get(pair.opponentId);
                     const verb = pair.placement === 1 ? "beat" : pair.placement === 0 ? "lost to" : "tied";

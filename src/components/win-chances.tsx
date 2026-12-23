@@ -16,7 +16,7 @@ export function WinChances({ entries }: { entries: WinChance[] }) {
   return (
     <div>
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="panel-title text-lg">Win chances</h2>
+        <h2 className="section-title">Win chances</h2>
         <span className="flex items-center gap-1.5 text-xs text-ink-soft">
           <span className="inline-block h-3 border-l-2 border-dashed border-ink-soft/60" aria-hidden />
           even split ({pct(even)})
@@ -30,12 +30,12 @@ export function WinChances({ entries }: { entries: WinChance[] }) {
             title={`${e.player.name}: rated ${Math.round(e.rating)} → ${pct(e.chance)} chance`}
           >
             <span className="flex min-w-0 items-center gap-2">
-              <PlayerHex player={e.player} size={22} />
+              <PlayerHex player={e.player} size={26} />
               <span className="truncate font-semibold">{e.player.name}</span>
             </span>
             <span className="relative h-2.5 rounded-full bg-sand/40">
               <span
-                className="absolute inset-y-0 left-0 rounded-full bg-brick"
+                className="grow absolute inset-y-0 left-0 rounded-full bg-brick"
                 style={{ width: `${(e.chance / domain) * 100}%` }}
               />
               <span

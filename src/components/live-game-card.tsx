@@ -18,7 +18,7 @@ export function LiveGameCard({ game, players, isMine }: { game: LiveGame; player
   return (
     <Link
       href={`/live/${game.id}`}
-      className="flex flex-col gap-3 rounded-xl border-2 border-brick/50 bg-[#fffaf0]/80 p-4 transition hover:-translate-y-0.5 hover:border-brick hover:shadow-md"
+      className="card flex flex-col gap-3 !border-brick/50 p-4 transition hover:!border-brick hover:shadow-md motion-safe:hover:-translate-y-0.5"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="inline-flex items-center gap-2 font-display text-sm font-bold tracking-wider text-brick">
@@ -27,7 +27,11 @@ export function LiveGameCard({ game, players, isMine }: { game: LiveGame; player
         <ExpansionBadge label={EXPANSIONS[game.expansion]} />
       </div>
       <div className="text-sm text-ink-soft">
-        {host ? <>Started by <b className="text-ink">{host.name}</b> · </> : null}
+        {host ? (
+          <>
+            Started by <b className="text-ink">{host.name}</b> ·{" "}
+          </>
+        ) : null}
         {timeAgo(game.started_at)}
         {game.location ? (
           <span className="ml-2 inline-flex items-center gap-1">
@@ -40,7 +44,7 @@ export function LiveGameCard({ game, players, isMine }: { game: LiveGame; player
           const p = byId.get(lp.player_id);
           return p ? (
             <span key={lp.player_id} className="inline-flex items-center gap-1.5 text-sm">
-              <PlayerHex player={p} size={24} /> {p.name}
+              <PlayerHex player={p} size={26} /> {p.name}
             </span>
           ) : null;
         })}

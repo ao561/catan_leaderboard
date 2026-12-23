@@ -6,6 +6,7 @@ import { computeStats } from "@/lib/stats";
 import type { Player } from "@/lib/types";
 import { PlayerHex } from "@/components/catan";
 import { ClaimButton } from "@/components/claim-button";
+import { MessagePanel } from "@/components/message-panel";
 
 export const metadata: Metadata = { title: "Claim your player" };
 
@@ -23,18 +24,16 @@ export default async function ClaimPage(props: PageProps<"/claim/[token]">) {
 
   if (!guest) {
     return (
-      <div className="mx-auto max-w-md">
-        <section className="panel flex flex-col items-center gap-4 p-8 text-center">
-          <h1 className="panel-title text-2xl">This claim link has expired</h1>
-          <p className="text-ink-soft">
-            It&apos;s already been used, or the player was merged into someone else. Ask whoever sent it for a new
-            one.
-          </p>
-          <Link href="/" className="btn btn-secondary">
+      <MessagePanel
+        title="This claim link has expired"
+        action={
+          <Link href="/" className="btn">
             Back to the leaderboard
           </Link>
-        </section>
-      </div>
+        }
+      >
+        It&apos;s already been used, or the player was merged into someone else. Ask whoever sent it for a new one.
+      </MessagePanel>
     );
   }
 
@@ -44,7 +43,7 @@ export default async function ClaimPage(props: PageProps<"/claim/[token]">) {
 
   return (
     <div className="mx-auto max-w-md">
-      <section className="panel flex flex-col items-center gap-4 p-8 text-center">
+      <section className="panel flex flex-col items-center gap-4 p-5 text-center sm:p-8">
         <p className="font-display text-sm font-bold tracking-[0.25em] text-brick">CLAIM YOUR PLAYER</p>
         <PlayerHex player={guest} size={88} />
         <h1 className="panel-title text-3xl">{guest.name}</h1>
@@ -67,16 +66,14 @@ export default async function ClaimPage(props: PageProps<"/claim/[token]">) {
         ) : viewer.player ? (
           <>
             <p className="text-sm text-ink-soft">
-              You already play as <b>{viewer.player.name}</b>. Claiming will <b>merge</b> {guest.name}&apos;s games
-              into your player and remove {guest.name}. This can&apos;t be undone.
+              You already play as <b>{viewer.player.name}</b>. Claiming will <b>merge</b> {guest.name}&apos;s games into
+              your player and remove {guest.name}. This can&apos;t be undone.
             </p>
             <ClaimButton token={token} label={`Merge into ${viewer.player.name}`} />
           </>
         ) : (
           <>
-            <p className="text-sm text-ink-soft">
-              {guest.name} and all their games will be linked to your account.
-            </p>
+            <p className="text-sm text-ink-soft">{guest.name} and all their games will be linked to your account.</p>
             <ClaimButton token={token} label={`Yes, I'm ${guest.name}`} />
           </>
         )}

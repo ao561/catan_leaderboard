@@ -2,14 +2,7 @@
 
 import { useActionState } from "react";
 import { requestPasswordReset, updatePassword } from "@/app/actions";
-
-function Notice({ error, message }: { error?: string; message?: string }) {
-  if (error)
-    return <p className="rounded-lg border border-brick/40 bg-brick/10 px-3 py-2 text-sm text-brick-dark">{error}</p>;
-  if (message)
-    return <p className="rounded-lg border border-forest/40 bg-forest/10 px-3 py-2 text-sm text-forest">{message}</p>;
-  return null;
-}
+import { Notice } from "@/components/notice";
 
 export function ForgotPasswordForm() {
   const [state, formAction, pending] = useActionState(requestPasswordReset, undefined);
@@ -21,7 +14,8 @@ export function ForgotPasswordForm() {
         </label>
         <input id="email" name="email" type="email" autoComplete="email" required className="input" />
       </div>
-      <Notice {...state} />
+      <Notice>{state?.error}</Notice>
+      <Notice tone="success">{state?.message}</Notice>
       <button className="btn w-full" disabled={pending}>
         {pending ? "Sending…" : "Send reset link"}
       </button>
@@ -62,7 +56,8 @@ export function NewPasswordForm() {
           className="input"
         />
       </div>
-      <Notice {...state} />
+      <Notice>{state?.error}</Notice>
+      <Notice tone="success">{state?.message}</Notice>
       <button className="btn w-full" disabled={pending}>
         {pending ? "Saving…" : "Save new password"}
       </button>

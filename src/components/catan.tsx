@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { initials } from "@/lib/initials";
 import { COLOR_HEX, type Player } from "@/lib/types";
 
 export function PlayerHex({ player, size = 36 }: { player: Pick<Player, "name" | "color">; size?: number }) {
@@ -10,16 +11,16 @@ export function PlayerHex({ player, size = 36 }: { player: Pick<Player, "name" |
       style={{ width: size, height: size * 1.12, background: c.ring }}
     >
       <span
-        className="hex flex items-center justify-center font-display font-bold"
+        className="hex flex items-center justify-center font-display leading-none font-bold"
         style={{
           width: size - 4,
           height: (size - 4) * 1.12,
           background: c.fill,
           color: c.text,
-          fontSize: size * 0.42,
+          fontSize: size * 0.4,
         }}
       >
-        {player.name.trim().charAt(0).toUpperCase()}
+        {initials(player.name)}
       </span>
     </span>
   );
@@ -39,21 +40,22 @@ export function NumberToken({
   value,
   label,
   hot,
-  size = 76,
+  onSea,
 }: {
   value: string | number;
   label: string;
   hot?: boolean;
-  size?: number;
+  /** For tokens straight on the sea background instead of on a panel. */
+  onSea?: boolean;
 }) {
   return (
     <div className="flex flex-col items-center gap-1.5">
-      <div className="token" style={{ width: size, height: size }}>
-        <span className={hot ? "text-brick" : "text-ink"} style={{ fontSize: size * 0.34 }}>
-          {value}
-        </span>
+      <div className="token h-16 w-16 text-[1.35rem] sm:h-19 sm:w-19 sm:text-[1.6rem]">
+        <span className={hot ? "text-brick" : "text-ink"}>{value}</span>
       </div>
-      <span className="font-display text-[0.7rem] font-bold uppercase tracking-wider text-wood text-center">
+      <span
+        className={`text-center font-display text-[0.6875rem] leading-tight font-bold tracking-wide uppercase sm:tracking-wider ${onSea ? "text-parchment" : "text-wood"}`}
+      >
         {label}
       </span>
     </div>
@@ -68,22 +70,46 @@ const TILES = [
   { fill: "#6f7782", emoji: "⛰️", name: "Mountains" },
 ];
 
+/** One terrain tile. */
+export function HexTile({ emoji, fill, size }: { emoji: string; fill: string; size: number }) {
+  return (
+    <span
+      aria-hidden
+      className="hex flex items-center justify-center"
+      style={{ width: size, height: size * 1.12, background: "#e8d39c" }}
+    >
+      <span
+        className="hex flex items-center justify-center"
+        style={{ width: size - 5, height: (size - 5) * 1.12, background: fill, fontSize: size * 0.42 }}
+      >
+        {emoji}
+      </span>
+    </span>
+  );
+}
+
+/** Marks a rating that's still settling. Pair with ProvisionalNote. */
+export function ProvisionalMark() {
+  return (
+    <span className="font-sans text-sm font-normal text-ink-soft" title="Provisional rating">
+      ?
+    </span>
+  );
+}
+
+export function ProvisionalNote() {
+  return (
+    <p className="mt-2 border-t border-dashed border-wood/30 pt-2 text-xs text-ink-soft">
+      ? Provisional rating: fewer than 10 games, so still settling.
+    </p>
+  );
+}
+
 export function ResourceStrip({ size = 44 }: { size?: number }) {
   return (
     <div aria-hidden className="flex items-center gap-1">
       {TILES.map((t) => (
-        <span
-          key={t.name}
-          className="hex flex items-center justify-center"
-          style={{ width: size, height: size * 1.12, background: "#e8d39c" }}
-        >
-          <span
-            className="hex flex items-center justify-center"
-            style={{ width: size - 5, height: (size - 5) * 1.12, background: t.fill, fontSize: size * 0.42 }}
-          >
-            {t.emoji}
-          </span>
-        </span>
+        <HexTile key={t.name} emoji={t.emoji} fill={t.fill} size={size} />
       ))}
     </div>
   );
@@ -167,7 +193,7 @@ export function EmptyBoard({ title, children }: { title: string; children?: Reac
   return (
     <div className="flex flex-col items-center gap-4 py-10 text-center">
       <ResourceStrip size={38} />
-      <p className="panel-title text-xl">{title}</p>
+      <p className="section-title">{title}</p>
       {children ? <div className="max-w-md text-ink-soft">{children}</div> : null}
     </div>
   );

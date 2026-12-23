@@ -1,6 +1,7 @@
 import "server-only";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { initials } from "@/lib/initials";
 import { COLOR_HEX, type PlayerColor } from "@/lib/types";
 
 /** Shared pieces for link-preview images (rendered by next/og, which only supports inline styles + flexbox). */
@@ -65,7 +66,7 @@ export function OgHex({
             alignItems: "center",
             justifyContent: "center",
             fontFamily: "Cinzel",
-            fontSize: size * 0.46,
+            fontSize: size * 0.4,
             color: letterColor,
           }}
         >
@@ -78,9 +79,7 @@ export function OgHex({
 
 export function OgPlayerHex({ name, color, size = 64 }: { name: string; color: PlayerColor; size?: number }) {
   const c = COLOR_HEX[color] ?? COLOR_HEX.red;
-  return (
-    <OgHex size={size} fill={c.fill} ring={c.ring} letter={name.trim().charAt(0).toUpperCase()} letterColor={c.text} />
-  );
+  return <OgHex size={size} fill={c.fill} ring={c.ring} letter={initials(name)} letterColor={c.text} />;
 }
 
 /** Sea background with a parchment card in a wooden frame. */

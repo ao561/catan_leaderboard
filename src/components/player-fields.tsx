@@ -32,7 +32,7 @@ export function PlayerFields({ defaultName = "", defaultColor = "red" }: { defau
       <fieldset>
         <legend className="label">Your colour</legend>
         <input type="hidden" name="color" value={color} />
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-1.5 sm:gap-2">
           {PLAYER_COLORS.map((c) => (
             <button
               key={c}

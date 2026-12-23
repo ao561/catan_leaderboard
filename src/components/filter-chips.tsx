@@ -18,12 +18,7 @@ export function ExpansionFilter({
     return qs ? `${basePath}?${qs}` : basePath;
   };
 
-  const chip = (selected: boolean) =>
-    `rounded-full border-2 px-3 py-1 text-sm font-semibold transition ${
-      selected
-        ? "border-wood-dark bg-wood text-parchment"
-        : "border-sand bg-parchment text-wood hover:border-wood"
-    }`;
+  const chip = (selected: boolean) => `chip ${selected ? "chip-on" : ""}`;
 
   return (
     <div className="flex flex-wrap gap-2">

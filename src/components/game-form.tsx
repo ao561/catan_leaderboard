@@ -5,6 +5,7 @@ import { finishLiveGame, saveGame, startLiveGame, type GameInput } from "@/app/a
 import { EXPANSIONS, type Expansion, type Player } from "@/lib/types";
 import { CityIcon, KnightIcon, PlayerHex, RoadIcon } from "@/components/catan";
 import { AddPlayerSelect, PickedPlayer } from "@/components/player-picker";
+import { Notice } from "@/components/notice";
 
 type Row = { playerId: string; vp: string };
 
@@ -154,7 +155,7 @@ export function GameForm(props: Props) {
 
   const toggleBtn = (active: boolean) =>
     `flex h-9 w-9 items-center justify-center rounded-full border-2 transition ${
-      active ? "border-wood-dark bg-wood text-parchment" : "border-sand bg-[#fffaf0] text-ink-soft/50 hover:text-wood"
+      active ? "border-wood-dark bg-wood text-parchment" : "border-sand bg-cream text-ink-soft/50 hover:text-wood"
     }`;
 
   const submitLabel = pending
@@ -172,7 +173,7 @@ export function GameForm(props: Props) {
   return (
     <form onSubmit={submit} className="space-y-6">
       {mode === "new" ? (
-        <div className="inline-flex rounded-full border-2 border-sand bg-[#fffaf0]/70 p-1" role="tablist">
+        <div className="inline-flex rounded-full border-2 border-sand bg-cream/70 p-1" role="tablist">
           {(
             [
               ["live", "Playing now"],
@@ -292,8 +293,8 @@ export function GameForm(props: Props) {
               return (
                 <li
                   key={row.playerId}
-                  className={`flex flex-wrap items-center gap-3 rounded-xl border-2 p-2.5 transition ${
-                    isWinner ? "border-wheat bg-wheat/15" : "border-sand bg-[#fffaf0]/70"
+                  className={`flex flex-wrap items-center gap-3 p-2.5 transition ${
+                    isWinner ? "rounded-xl border-2 border-wheat bg-wheat/15" : "card"
                   }`}
                 >
                   <PlayerHex player={p} size={32} />
@@ -412,9 +413,7 @@ export function GameForm(props: Props) {
         </div>
       )}
 
-      {error ? (
-        <p className="rounded-lg border border-brick/40 bg-brick/10 px-3 py-2 text-sm text-brick-dark">{error}</p>
-      ) : null}
+      <Notice>{error}</Notice>
 
       <button type="submit" className="btn w-full sm:w-auto" disabled={pending}>
         {submitLabel}

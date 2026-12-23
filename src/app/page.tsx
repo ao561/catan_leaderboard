@@ -10,6 +10,8 @@ import {
   NumberToken,
   PlayerChip,
   PlayerHex,
+  ProvisionalMark,
+  ProvisionalNote,
   ResourceStrip,
   RoadIcon,
 } from "@/components/catan";
@@ -39,21 +41,21 @@ export default async function LeaderboardPage(props: PageProps<"/">) {
   const podium = stats.slice(0, 3);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* Hero */}
-      <section className="panel overflow-hidden px-5 py-5 sm:px-10 sm:py-8">
-        <div className="flex flex-col items-center gap-4 text-center sm:gap-6 md:flex-row md:justify-between md:text-left">
-          <div>
-            <p className="font-display text-sm font-bold tracking-[0.3em] text-brick">THE GREAT LEDGER</p>
-            <h1 className="panel-title mt-1 text-3xl sm:text-5xl">Who rules the island?</h1>
-            <p className="mt-3 max-w-lg text-ink-soft">
-              Every settlement, every robbery and every last-minute Longest Road, recorded for posterity.
-            </p>
-          </div>
-          <div className="flex gap-4">
-            <NumberToken value={games.length} label="Games" hot />
-            <NumberToken value={stats.length} label="Settlers" />
-          </div>
+      <section className="flex items-center justify-between gap-6">
+        <div>
+          <h1 className="page-title">Who rules the island?</h1>
+          <p className="mt-2 max-w-lg text-parchment/85">
+            Every settlement, every robbery and every last-minute Longest Road, recorded for posterity.
+          </p>
+          <p className="mt-2 font-display text-sm font-bold tracking-wide text-parchment sm:hidden">
+            {games.length} {games.length === 1 ? "game" : "games"} · {stats.length} settlers
+          </p>
+        </div>
+        <div className="hidden gap-4 sm:flex">
+          <NumberToken value={games.length} label="Games" hot onSea />
+          <NumberToken value={stats.length} label="Settlers" onSea />
         </div>
       </section>
 
@@ -64,7 +66,7 @@ export default async function LeaderboardPage(props: PageProps<"/">) {
       />
 
       {stats.length === 0 ? (
-        <section className="panel p-6">
+        <section className="panel p-4 sm:p-6">
           <EmptyBoard title={expansion ? `No ${EXPANSIONS[expansion]} games yet` : "The board is empty"}>
             <p>
               No games have been recorded yet.{" "}
@@ -82,27 +84,36 @@ export default async function LeaderboardPage(props: PageProps<"/">) {
       ) : (
         <>
           {/* Podium */}
-          <section className="grid grid-cols-3 gap-2 sm:gap-4">
+          <section className="grid grid-cols-[1fr_1.2fr_1fr] items-end gap-2 sm:gap-4">
             {podium.map((s, i) => (
               <Link
                 key={s.player.id}
                 href={`/players/${s.player.id}`}
-                className={`panel flex flex-col items-center gap-2 px-1 py-4 text-center transition hover:-translate-y-1 sm:gap-3 sm:p-5 ${
-                  i === 0 ? "order-2 -mt-2" : i === 1 ? "order-1 mt-4" : "order-3 mt-6"
+                style={{ animationDelay: `${[160, 80, 0][i]}ms` }}
+                className={`rise flex flex-col items-center gap-2 px-1 text-center transition motion-safe:hover:-translate-y-1 sm:gap-3 sm:px-5 ${
+                  i === 0
+                    ? "panel panel-leader order-2 py-5 sm:py-8"
+                    : i === 1
+                      ? "panel-light order-1 py-4 sm:py-6"
+                      : "panel-light order-3 py-3 sm:py-4"
                 }`}
               >
                 <span className="font-display text-sm font-bold tracking-[0.25em] text-brick">
                   {["1ST", "2ND", "3RD"][i]}
                 </span>
-                <div className="relative">
-                  <PlayerHex player={s.player} size={i === 0 ? 64 : 50} />
+                <div className={`relative ${i === 0 ? "mt-3" : ""}`}>
+                  <PlayerHex player={s.player} size={i === 0 ? 76 : 50} />
                   {i === 0 ? (
                     <CityIcon className="absolute -top-4 left-1/2 h-7 w-7 -translate-x-1/2 text-wheat drop-shadow" />
                   ) : null}
                 </div>
                 <span
-                  className={`panel-title max-w-full leading-tight break-words sm:text-xl ${
-                    s.player.name.split(/\s+/).some((word) => word.length > 8) ? "text-xs !tracking-normal" : "text-base"
+                  className={`panel-title max-w-full leading-tight break-words ${i === 0 ? "sm:text-3xl" : "sm:text-xl"} ${
+                    s.player.name.split(/\s+/).some((word) => word.length > 8)
+                      ? "text-xs !tracking-normal"
+                      : i === 0
+                        ? "text-xl"
+                        : "text-base"
                   }`}
                 >
                   {s.player.name}
@@ -131,10 +142,12 @@ export default async function LeaderboardPage(props: PageProps<"/">) {
           {/* Ledger */}
           <section className="panel p-3 sm:p-6">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-              <h2 className="panel-title text-xl sm:text-2xl">Standings</h2>
+              <h2 className="section-title">Standings</h2>
               <div className="flex items-center gap-3">
-                <div className="flex items-center gap-1 rounded-full border-2 border-sand bg-[#fffaf0]/70 p-0.5 text-sm font-semibold">
-                  <span className="sr-only pl-2 pr-1 text-xs text-ink-soft sm:not-sr-only sm:pr-1 sm:pl-2">Rank by</span>
+                <div className="flex items-center gap-1 rounded-full border-2 border-sand bg-cream/70 p-0.5 text-sm font-semibold">
+                  <span className="sr-only pl-2 pr-1 text-xs text-ink-soft sm:not-sr-only sm:pr-1 sm:pl-2">
+                    Rank by
+                  </span>
                   {(["wins", "rating"] as const).map((r) => (
                     <Link
                       key={r}
@@ -165,44 +178,38 @@ export default async function LeaderboardPage(props: PageProps<"/">) {
               <table className="table-ledger w-full min-w-[640px] text-left">
                 <thead>
                   <tr>
-                    <th className="py-2 pr-2">#</th>
+                    <th className="py-2 pr-2 pl-2">#</th>
                     <th className="py-2 pr-2">Player</th>
                     <th className="py-2 pr-2 text-right" title="Elo rating, from all games">
                       Rating
                     </th>
                     <th className="py-2 pr-2 text-right">Wins</th>
                     <th className="py-2 pr-2 text-right">Games</th>
-                    <th className="py-2 pr-2">Win rate</th>
+                    <th className="py-2 pr-2 pl-6">Win rate</th>
                     <th className="py-2 pr-2 text-right">Avg VP</th>
                     <th className="py-2 pr-2 text-right" title="Longest Road">
                       <RoadIcon className="ml-auto h-4 w-4" title="Longest Road" />
                     </th>
-                    <th className="py-2 text-right" title="Largest Army">
+                    <th className="py-2 pr-2 text-right" title="Largest Army">
                       <KnightIcon className="ml-auto h-4 w-4" title="Largest Army" />
                     </th>
                   </tr>
                 </thead>
                 <tbody>
                   {stats.map((s, i) => (
-                    <tr key={s.player.id}>
-                      <td className="py-2.5 pr-2 font-display font-bold text-wood">{i + 1}</td>
+                    <tr key={s.player.id} className={i === 0 ? "bg-wheat/20" : ""}>
+                      <td className="py-2.5 pr-2 pl-2 font-display font-bold text-wood">{i + 1}</td>
                       <td className="py-2.5 pr-2">
-                        <span className="inline-flex items-center gap-2">
-                          <PlayerChip player={s.player} bold={i === 0} />
-                          {isProvisional(elo.gamesPlayed.get(s.player.id) ?? 0) ? (
-                            <span
-                              className="rounded-full border border-sand px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide text-ink-soft"
-                              title="Fewer than 10 games: rating still settling"
-                            >
-                              provisional
-                            </span>
-                          ) : null}
-                        </span>
+                        <PlayerChip player={s.player} bold={i === 0} />
                       </td>
                       <td
                         className={`py-2.5 pr-2 text-right tabular-nums ${rank === "rating" ? "font-display text-lg font-bold text-wood-dark" : ""}`}
                       >
                         {Math.round(ratingOf(s.player.id))}
+                        {/* The empty mark keeps the numbers lined up. */}
+                        <span className="inline-block w-2.5 text-left">
+                          {isProvisional(elo.gamesPlayed.get(s.player.id) ?? 0) ? <ProvisionalMark /> : null}
+                        </span>
                       </td>
                       <td
                         className={`py-2.5 pr-2 text-right ${rank === "wins" ? "font-display text-lg font-bold text-wood-dark" : "tabular-nums"}`}
@@ -210,28 +217,29 @@ export default async function LeaderboardPage(props: PageProps<"/">) {
                         {s.wins}
                       </td>
                       <td className="py-2.5 pr-2 text-right">{s.games}</td>
-                      <td className="py-2.5 pr-2">
+                      <td className="py-2.5 pr-2 pl-6">
                         <div className="flex items-center gap-2">
                           <div className="h-2.5 w-24 overflow-hidden rounded-full bg-sand/60">
-                            <div className="h-full rounded-full bg-brick" style={{ width: pct(s.winRate) }} />
+                            <div className="grow h-full rounded-full bg-brick" style={{ width: pct(s.winRate) }} />
                           </div>
                           <span className="w-10 text-sm tabular-nums">{pct(s.winRate)}</span>
                         </div>
                       </td>
                       <td className="py-2.5 pr-2 text-right tabular-nums">{s.avgVp.toFixed(1)}</td>
                       <td className="py-2.5 pr-2 text-right tabular-nums">{s.longestRoad}</td>
-                      <td className="py-2.5 text-right tabular-nums">{s.largestArmy}</td>
+                      <td className="py-2.5 pr-2 text-right tabular-nums">{s.largestArmy}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
+            {stats.some((s) => isProvisional(elo.gamesPlayed.get(s.player.id) ?? 0)) ? <ProvisionalNote /> : null}
           </section>
 
           {/* Recent games */}
-          <section className="panel p-4 sm:p-6">
+          <section className="panel-light p-4 sm:p-6">
             <div className="mb-4 flex items-center justify-between">
-              <h2 className="panel-title text-2xl">Recent games</h2>
+              <h2 className="section-title">Recent games</h2>
               <Link href={expansion ? `/games?expansion=${expansion}` : "/games"} className="link text-sm">
                 All games →
               </Link>

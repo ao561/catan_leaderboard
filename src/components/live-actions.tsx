@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { cancelLiveGame, joinLiveGame, leaveLiveGame, removeLivePlayer } from "@/app/actions";
 import type { Player } from "@/lib/types";
 import { GameForm, type GameFormInitial } from "@/components/game-form";
+import { Notice } from "@/components/notice";
 
 type ViewerState = "anon" | "no-player" | "in-game" | "can-join" | "full";
 
@@ -97,14 +98,12 @@ export function LiveActions({
         <p className="text-sm text-ink-soft">Waiting for at least one more player to join before it can be finished.</p>
       ) : null}
 
-      {error ? (
-        <p className="rounded-lg border border-brick/40 bg-brick/10 px-3 py-2 text-sm text-brick-dark">{error}</p>
-      ) : null}
+      <Notice>{error}</Notice>
 
       {finishing ? (
         <div className="rounded-xl border-2 border-wheat bg-wheat/10 p-4 sm:p-6">
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="panel-title text-xl">Final scores</h2>
+            <h2 className="section-title">Final scores</h2>
             <button className="link text-sm" onClick={() => setFinishing(false)}>
               Back
             </button>

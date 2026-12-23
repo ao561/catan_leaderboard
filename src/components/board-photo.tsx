@@ -25,7 +25,7 @@ export function BoardPhoto({
   const url = boardPhotoUrl(path);
   return (
     <div className="mt-6">
-      <h2 className="panel-title mb-2 text-xl">The board</h2>
+      <h2 className="section-title mb-2">The board</h2>
       <a
         href={url}
         target="_blank"

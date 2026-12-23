@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { addLivePlayer } from "@/app/actions";
 import type { Player } from "@/lib/types";
 import { AddPlayerSelect } from "@/components/player-picker";
+import { Notice } from "@/components/notice";
 
 /** Lobby dropdown for adding signed-up players who haven't joined yet. */
 export function AddLivePlayer({ liveId, candidates }: { liveId: string; candidates: Player[] }) {
@@ -25,7 +26,7 @@ export function AddLivePlayer({ liveId, candidates }: { liveId: string; candidat
           })
         }
       />
-      {error ? <p className="mt-2 text-sm text-brick-dark">{error}</p> : null}
+      <Notice className="mt-2">{error}</Notice>
     </div>
   );
 }

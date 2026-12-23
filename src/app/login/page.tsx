@@ -5,6 +5,7 @@ import { AuthForm } from "@/components/auth-form";
 import { AuthShell } from "@/components/auth-shell";
 import { getViewer } from "@/lib/data";
 import { safeNext } from "@/lib/safe-next";
+import { Notice } from "@/components/notice";
 
 export const metadata: Metadata = { title: "Log in" };
 
@@ -16,18 +17,18 @@ export default async function LoginPage(props: PageProps<"/login">) {
   return (
     <AuthShell title="Welcome back, settler" subtitle="Log in to record games and update scores.">
       {sp.error === "confirm" ? (
-        <p className="mb-4 rounded-lg border border-brick/40 bg-brick/10 px-3 py-2 text-sm text-brick-dark">
+        <Notice className="mb-4">
           That confirmation link didn&apos;t work. It may have expired. Try logging in, or sign up again.
-        </p>
+        </Notice>
       ) : null}
       {sp.error === "reset" ? (
-        <p className="mb-4 rounded-lg border border-brick/40 bg-brick/10 px-3 py-2 text-sm text-brick-dark">
+        <Notice className="mb-4">
           That reset link has expired or was already used.{" "}
           <Link href="/forgot-password" className="link">
             Request a new one
           </Link>
           .
-        </p>
+        </Notice>
       ) : null}
       <AuthForm mode="login" next={next} />
     </AuthShell>

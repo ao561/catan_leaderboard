@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { pct, type PlayerStats } from "@/lib/stats";
-import { KnightIcon, PlayerHex, RoadIcon } from "@/components/catan";
+import { KnightIcon, PlayerHex, ProvisionalMark, RoadIcon } from "@/components/catan";
 
 export type StandingsRow = { stats: PlayerStats; rating: number; provisional: boolean };
 
@@ -11,7 +11,7 @@ export function StandingsList({ rows, rank }: { rows: StandingsRow[]; rank: "win
   const strong = "font-display text-lg leading-6 font-bold text-wood-dark";
   const head = "text-right";
   return (
-    <>
+    <div>
       <div
         aria-hidden
         className={`${COLS} pb-2 font-display text-[0.6875rem] font-bold tracking-wide text-wood uppercase`}
@@ -24,9 +24,12 @@ export function StandingsList({ rows, rank }: { rows: StandingsRow[]; rank: "win
       </div>
       <ol>
         {rows.map(({ stats: s, rating, provisional }, i) => (
-          <li key={s.player.id} className={`${COLS} items-start border-t border-dashed border-wood/30 py-2.5`}>
+          <li
+            key={s.player.id}
+            className={`${COLS} -mx-1 items-start border-t border-dashed border-wood/30 px-1 py-2.5 ${i === 0 ? "bg-wheat/20" : ""}`}
+          >
             <span className="font-display leading-6 font-bold text-wood">{i + 1}</span>
-            <PlayerHex player={s.player} size={24} />
+            <PlayerHex player={s.player} size={26} />
             <Link
               href={`/players/${s.player.id}`}
               className={`pl-1 text-[0.9375rem] leading-6 break-words hover:underline ${i === 0 ? "font-bold" : ""}`}
@@ -36,11 +39,7 @@ export function StandingsList({ rows, rank }: { rows: StandingsRow[]; rank: "win
             <span className={`text-right tabular-nums ${rank === "rating" ? strong : "leading-6"}`}>
               <span className="sr-only">Rating </span>
               {Math.round(rating)}
-              {provisional ? (
-                <span className="font-sans text-sm font-normal text-ink-soft" title="Provisional rating">
-                  ?
-                </span>
-              ) : null}
+              {provisional ? <ProvisionalMark /> : null}
             </span>
             <span className={`text-right tabular-nums ${rank === "wins" ? strong : "leading-6"}`}>
               <span className="sr-only">Wins </span>
@@ -65,11 +64,6 @@ export function StandingsList({ rows, rank }: { rows: StandingsRow[]; rank: "win
           </li>
         ))}
       </ol>
-      {rows.some((r) => r.provisional) ? (
-        <p className="mt-2 border-t border-dashed border-wood/30 pt-2 text-xs text-ink-soft">
-          ? Provisional rating: fewer than 10 games, so still settling.
-        </p>
-      ) : null}
-    </>
+    </div>
   );
 }

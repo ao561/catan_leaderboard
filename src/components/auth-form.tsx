@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { login, signup } from "@/app/actions";
+import { Notice } from "@/components/notice";
 
 export function AuthForm({ mode, next }: { mode: "login" | "signup"; next?: string }) {
   const [state, formAction, pending] = useActionState(mode === "login" ? login : signup, undefined);
@@ -40,16 +41,8 @@ export function AuthForm({ mode, next }: { mode: "login" | "signup"; next?: stri
         )}
       </div>
 
-      {state?.error ? (
-        <p className="rounded-lg border border-brick/40 bg-brick/10 px-3 py-2 text-sm text-brick-dark">
-          {state.error}
-        </p>
-      ) : null}
-      {state?.message ? (
-        <p className="rounded-lg border border-forest/40 bg-forest/10 px-3 py-2 text-sm text-forest">
-          {state.message}
-        </p>
-      ) : null}
+      <Notice>{state?.error}</Notice>
+      <Notice tone="success">{state?.message}</Notice>
 
       <button type="submit" className="btn w-full" disabled={pending}>
         {pending ? "Rolling the dice…" : mode === "login" ? "Log in" : "Create account"}

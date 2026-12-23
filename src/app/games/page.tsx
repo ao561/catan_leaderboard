@@ -49,8 +49,8 @@ export default async function GamesPage(props: PageProps<"/games">) {
       <LiveUpdates />
       <div className="flex flex-wrap items-end justify-between gap-4 text-parchment">
         <div>
-          <h1 className="font-display text-4xl font-bold tracking-wide">Game log</h1>
-          <p className="mt-1 text-parchment/80">
+          <h1 className="page-title">Game log</h1>
+          <p className="mt-1 text-parchment/85">
             {games.length} {games.length === 1 ? "game" : "games"} recorded
           </p>
         </div>
@@ -61,7 +61,7 @@ export default async function GamesPage(props: PageProps<"/games">) {
 
       {liveGames.length > 0 ? (
         <section className="panel p-4 sm:p-6">
-          <h2 className="panel-title mb-4 flex items-center gap-2.5 text-2xl">
+          <h2 className="section-title mb-4 flex items-center gap-2.5">
             <LiveDot /> Live games
           </h2>
           <div className="grid gap-3 md:grid-cols-2">
@@ -81,23 +81,16 @@ export default async function GamesPage(props: PageProps<"/games">) {
         <ExpansionFilter basePath="/games" active={expansion} extraParams={{ player: playerId ?? undefined }} />
         {activePlayers.length > 1 ? (
           <div className="flex flex-wrap items-center gap-2">
-            <Link
-              href={playerHref()}
-              className={`rounded-full border-2 px-3 py-1 text-sm font-semibold ${
-                !playerId ? "border-wood-dark bg-wood text-parchment" : "border-sand bg-parchment text-wood"
-              }`}
-            >
+            <Link href={playerHref()} className={`chip ${!playerId ? "chip-on" : ""}`}>
               Everyone
             </Link>
             {activePlayers.map((p) => (
               <Link
                 key={p.id}
                 href={playerHref(p.id)}
-                className={`inline-flex items-center gap-1.5 rounded-full border-2 py-0.5 pr-3 pl-1 text-sm font-semibold ${
-                  playerId === p.id ? "border-wood-dark bg-wood text-parchment" : "border-sand bg-parchment text-wood"
-                }`}
+                className={`chip !py-0 !pl-0.5 ${playerId === p.id ? "chip-on" : ""}`}
               >
-                <PlayerHex player={p} size={22} />
+                <PlayerHex player={p} size={26} />
                 {p.name}
               </Link>
             ))}
@@ -105,7 +98,7 @@ export default async function GamesPage(props: PageProps<"/games">) {
         ) : null}
       </div>
 
-      <section className="panel p-4 sm:p-6">
+      <section className="panel-light p-4 sm:p-6">
         {games.length === 0 ? (
           <EmptyBoard title="No games match">
             <p>

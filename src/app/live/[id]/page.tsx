@@ -5,12 +5,13 @@ import { canManageLiveGame, getGames, getLiveGame, getPlayers, getViewer } from 
 import { computeElo, ELO, isProvisional, winChances } from "@/lib/elo";
 import { timeAgo } from "@/lib/time";
 import { EXPANSIONS } from "@/lib/types";
-import { ExpansionBadge, PinIcon, PlayerHex, ResourceStrip } from "@/components/catan";
+import { ExpansionBadge, PinIcon, PlayerHex } from "@/components/catan";
 import { LiveUpdates } from "@/components/live-updates";
 import { LiveActions, RemovePlayerButton } from "@/components/live-actions";
 import { AddLivePlayer } from "@/components/add-live-player";
 import { LiveDot } from "@/components/live-game-card";
 import { ShareLink } from "@/components/share-link";
+import { MessagePanel } from "@/components/message-panel";
 import { WinChances } from "@/components/win-chances";
 
 export async function generateMetadata(props: PageProps<"/live/[id]">): Promise<Metadata> {
@@ -44,16 +45,16 @@ export default async function LiveGamePage(props: PageProps<"/live/[id]">) {
 
   if (!game) {
     return (
-      <div className="mx-auto max-w-md">
-        <section className="panel flex flex-col items-center gap-4 p-8 text-center">
-          <ResourceStrip size={34} />
-          <h1 className="panel-title text-2xl">This game isn&apos;t running</h1>
-          <p className="text-ink-soft">It was cancelled, or the link is wrong.</p>
+      <MessagePanel
+        title="This game isn't running"
+        action={
           <Link href="/" className="btn">
             Back to the leaderboard
           </Link>
-        </section>
-      </div>
+        }
+      >
+        It was cancelled, or the link is wrong.
+      </MessagePanel>
     );
   }
   if (game.finished_game_id) redirect(`/games/${game.finished_game_id}`);
@@ -106,9 +107,9 @@ export default async function LiveGamePage(props: PageProps<"/live/[id]">) {
           </div>
         </div>
 
-        <div className="space-y-6 p-5 sm:p-8">
+        <div className="space-y-6 p-4 sm:p-8">
           <div>
-            <h2 className="panel-title mb-2 text-lg">Invite players</h2>
+            <h2 className="section-title mb-2">Invite players</h2>
             <ShareLink path={`/live/${game.id}`} title="Join my Catan game" />
             <p className="mt-2 text-xs text-ink-soft">
               Anyone with an account can join from this link or from Live games on the Games page, or be added below by
@@ -117,15 +118,12 @@ export default async function LiveGamePage(props: PageProps<"/live/[id]">) {
           </div>
 
           <div>
-            <h2 className="panel-title mb-3 text-lg">
+            <h2 className="section-title mb-3">
               At the table <span className="text-ink-soft">({joined.length}/8)</span>
             </h2>
             <ul className="grid gap-2 sm:grid-cols-2">
               {joined.map((p) => (
-                <li
-                  key={p.id}
-                  className="flex items-center gap-3 rounded-xl border-2 border-sand bg-[#fffaf0]/70 p-2.5"
-                >
+                <li key={p.id} className="card flex items-center gap-3 p-2.5">
                   <PlayerHex player={p} size={34} />
                   <Link href={`/players/${p.id}`} className="flex-1 font-semibold hover:underline">
                     {p.name}

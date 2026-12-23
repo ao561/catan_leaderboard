@@ -26,7 +26,12 @@ export async function generateMetadata(props: PageProps<"/games/[id]">): Promise
 
 export default async function GamePage(props: PageProps<"/games/[id]">) {
   const { id } = await props.params;
-  const [game, players, viewer, allGames] = await Promise.all([getGame(id), getPlayers(), getViewer(), getGamesWith(id)]);
+  const [game, players, viewer, allGames] = await Promise.all([
+    getGame(id),
+    getPlayers(),
+    getViewer(),
+    getGamesWith(id),
+  ]);
   const elo = computeElo(allGames, players);
   const ratingChange = elo.deltas.get(id);
   const ratingBreakdown = elo.breakdown.get(id);
@@ -57,10 +62,10 @@ export default async function GamePage(props: PageProps<"/games/[id]">) {
   const recorder = players.find((p) => p.user_id && p.user_id === game.created_by);
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="mx-auto max-w-3xl space-y-2">
       <Link
         href="/games"
-        className="font-display text-sm font-bold tracking-wide text-parchment/80 hover:text-parchment"
+        className="flex min-h-11 w-fit items-center font-display text-sm font-bold tracking-wide text-parchment/85 hover:text-parchment"
       >
         ← All games
       </Link>
@@ -73,7 +78,7 @@ export default async function GamePage(props: PageProps<"/games/[id]">) {
                 <PlayerHex player={winner} size={84} />
                 <CityIcon className="absolute -top-5 left-1/2 h-8 w-8 -translate-x-1/2 text-wheat drop-shadow" />
               </div>
-              <h1 className="panel-title text-3xl">
+              <h1 className="panel-title text-3xl sm:text-4xl">
                 <Link href={`/players/${winner.id}`} className="hover:underline">
                   {winner.name}
                 </Link>{" "}
@@ -96,7 +101,7 @@ export default async function GamePage(props: PageProps<"/games/[id]">) {
         </div>
 
         <div className="p-4 sm:p-8">
-          <h2 className="panel-title mb-3 text-xl">Final standings</h2>
+          <h2 className="section-title mb-3">Final standings</h2>
           {pregame
             ? (() => {
                 const won = winner?.name ?? "The winner";
@@ -124,8 +129,8 @@ export default async function GamePage(props: PageProps<"/games/[id]">) {
               return (
                 <li
                   key={gp.player_id}
-                  className={`flex items-center gap-2 rounded-xl border-2 p-2.5 sm:gap-3 sm:p-3 ${
-                    isWinner ? "border-wheat bg-wheat/15" : "border-sand bg-[#fffaf0]/60"
+                  className={`flex items-center gap-2 p-2.5 sm:gap-3 sm:p-3 ${
+                    isWinner ? "rounded-xl border-2 border-wheat bg-wheat/15" : "card"
                   }`}
                 >
                   <span className="w-4 shrink-0 text-center font-display font-bold text-wood sm:w-6">{i + 1}</span>
@@ -184,8 +189,8 @@ export default async function GamePage(props: PageProps<"/games/[id]">) {
 
           {game.notes ? (
             <div className="mt-6">
-              <h2 className="panel-title mb-2 text-xl">Notes</h2>
-              <p className="whitespace-pre-wrap rounded-xl border-2 border-dashed border-sand bg-[#fffaf0]/50 p-4 italic">
+              <h2 className="section-title mb-2">Notes</h2>
+              <p className="whitespace-pre-wrap rounded-xl border-2 border-dashed border-sand bg-cream/50 p-4 italic">
                 {game.notes}
               </p>
             </div>

@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { claimWithToken } from "@/app/actions";
+import { Notice } from "@/components/notice";
 
 export function ClaimButton({ token, label }: { token: string; label: string }) {
   const [pending, startTransition] = useTransition();
@@ -21,7 +22,7 @@ export function ClaimButton({ token, label }: { token: string; label: string }) 
       >
         {pending ? "Claiming…" : label}
       </button>
-      {error ? <p className="text-sm text-brick-dark">{error}</p> : null}
+      <Notice>{error}</Notice>
     </div>
   );
 }

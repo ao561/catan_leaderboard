@@ -54,7 +54,7 @@ export function InstallHint() {
       {/* Room at the end of the page, so everything can be scrolled clear of the hint. */}
       <div aria-hidden className="h-[calc(6rem+env(safe-area-inset-bottom))] shrink-0" />
       <div className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-50 mx-auto max-w-md">
-        <div className="panel flex items-center gap-2.5 p-2 !border-4 sm:gap-3 sm:p-3">
+        <div className="panel-light flex items-center gap-2.5 p-2 sm:gap-3 sm:p-3">
           <Image src="/icon-192.png" alt="" width={40} height={40} className="rounded-lg" />
           <div className="min-w-0 flex-1 text-sm leading-snug">
             <p className="font-display font-bold text-wood-dark">Install the app</p>
@@ -80,7 +80,11 @@ export function InstallHint() {
               Install
             </button>
           ) : null}
-          <button onClick={dismiss} aria-label="Dismiss" className="flex h-11 w-9 shrink-0 items-center justify-center text-xl text-ink-soft hover:text-ink">
+          <button
+            onClick={dismiss}
+            aria-label="Dismiss"
+            className="flex h-11 w-9 shrink-0 items-center justify-center text-xl text-ink-soft hover:text-ink"
+          >
             ×
           </button>
         </div>

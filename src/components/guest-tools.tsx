@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { getClaimToken, mergeGuests } from "@/app/actions";
 import type { Player } from "@/lib/types";
+import { Notice } from "@/components/notice";
 
 export function GuestTools({ guest, otherGuests }: { guest: Player; otherGuests: Player[] }) {
   const [link, setLink] = useState<string | null>(null);
@@ -17,12 +18,17 @@ export function GuestTools({ guest, otherGuests }: { guest: Player; otherGuests:
       <div>
         <h3 className="label">Claim link</h3>
         <p className="mb-3 text-sm text-ink-soft">
-          Send this to {guest.name}. When they open it and sign up (or log in), this player and all its games
-          become theirs. If they already have a player, the two are merged. Only share it with {guest.name}.
+          Send this to {guest.name}. When they open it and sign up (or log in), this player and all its games become
+          theirs. If they already have a player, the two are merged. Only share it with {guest.name}.
         </p>
         {link ? (
           <div className="flex flex-wrap items-center gap-2">
-            <input readOnly value={link} className="input flex-1 font-mono text-xs" onFocus={(e) => e.target.select()} />
+            <input
+              readOnly
+              value={link}
+              className="input flex-1 font-mono text-xs"
+              onFocus={(e) => e.target.select()}
+            />
             <button
               type="button"
               className="btn btn-secondary !py-2 text-sm"
@@ -58,8 +64,8 @@ export function GuestTools({ guest, otherGuests }: { guest: Player; otherGuests:
         <div className="border-t border-dashed border-wood/30 pt-5">
           <h3 className="label">Merge into another guest</h3>
           <p className="mb-3 text-sm text-ink-soft">
-            Was {guest.name} added twice under different names? Move all of {guest.name}&apos;s games to the other
-            guest and remove {guest.name}.
+            Was {guest.name} added twice under different names? Move all of {guest.name}&apos;s games to the other guest
+            and remove {guest.name}.
           </p>
           <div className="flex flex-wrap items-center gap-2">
             <select value={target} onChange={(e) => setTarget(e.target.value)} className="input !w-auto">
@@ -76,7 +82,11 @@ export function GuestTools({ guest, otherGuests }: { guest: Player; otherGuests:
               disabled={!target || merging}
               onClick={() => {
                 const t = otherGuests.find((p) => p.id === target);
-                if (!t || !confirm(`Merge ${guest.name} into ${t.name}? ${guest.name} will be removed. This can't be undone.`)) return;
+                if (
+                  !t ||
+                  !confirm(`Merge ${guest.name} into ${t.name}? ${guest.name} will be removed. This can't be undone.`)
+                )
+                  return;
                 startMerge(async () => {
                   setError(null);
                   const res = await mergeGuests(guest.id, t.id);
@@ -93,9 +103,7 @@ export function GuestTools({ guest, otherGuests }: { guest: Player; otherGuests:
         </div>
       ) : null}
 
-      {error ? (
-        <p className="rounded-lg border border-brick/40 bg-brick/10 px-3 py-2 text-sm text-brick-dark">{error}</p>
-      ) : null}
+      <Notice>{error}</Notice>
     </div>
   );
 }

@@ -43,14 +43,14 @@ export default async function PlayerPage(props: PageProps<"/players/[id]">) {
 
   return (
     <div className="space-y-6">
-      <section className="panel p-6 sm:p-8">
+      <section className="panel p-5 sm:p-8">
         <div className="flex flex-col items-center gap-6 md:flex-row">
           <PlayerHex player={player} size={104} />
           <div className="text-center md:text-left">
             {rank > 0 ? (
               <p className="font-display text-sm font-bold tracking-[0.25em] text-brick">RANK #{rank}</p>
             ) : null}
-            <h1 className="panel-title text-4xl">{player.name}</h1>
+            <h1 className="panel-title text-3xl sm:text-4xl">{player.name}</h1>
             <p className="mt-1 text-sm text-ink-soft">
               {player.user_id ? "Settler" : "Guest player (not yet claimed)"}
               {isProvisional(elo.gamesPlayed.get(id) ?? 0) && (elo.gamesPlayed.get(id) ?? 0) > 0
@@ -63,11 +63,11 @@ export default async function PlayerPage(props: PageProps<"/players/[id]">) {
           </div>
         </div>
 
-        <div className="mt-8 grid grid-cols-3 gap-y-6 sm:grid-cols-4 lg:grid-cols-8">
+        <div className="mt-6 grid grid-cols-4 gap-x-1 gap-y-5 sm:mt-8 lg:grid-cols-8">
           <NumberToken value={rating} label={ratingRank ? `Rating · #${ratingRank}` : "Rating"} hot />
           <NumberToken value={me.wins} label="Wins" />
           <NumberToken value={me.games} label="Games" />
-          <NumberToken value={pct(me.winRate)} label="Win rate" size={76} />
+          <NumberToken value={pct(me.winRate)} label="Win rate" />
           <NumberToken value={me.avgVp.toFixed(1)} label="Avg VP" />
           <NumberToken value={me.bestStreak} label="Best streak" />
           <NumberToken value={me.longestRoad} label="Longest Road" />
@@ -76,8 +76,8 @@ export default async function PlayerPage(props: PageProps<"/players/[id]">) {
       </section>
 
       {!player.user_id ? (
-        <section className="panel border-wheat p-5 sm:p-6">
-          <h2 className="panel-title mb-1 text-xl">Guest player</h2>
+        <section className="panel-light p-4 sm:p-6">
+          <h2 className="section-title mb-1">Guest player</h2>
           {viewer?.player ? (
             <div className="mt-3">
               <GuestTools guest={player} otherGuests={players.filter((p) => !p.user_id && p.id !== player.id)} />
@@ -92,16 +92,16 @@ export default async function PlayerPage(props: PageProps<"/players/[id]">) {
       ) : null}
 
       {games.length === 0 ? (
-        <section className="panel p-6">
+        <section className="panel-light p-4 sm:p-6">
           <EmptyBoard title="No games yet">
             <p>{player.name} hasn&apos;t played a recorded game yet.</p>
           </EmptyBoard>
         </section>
       ) : (
         <>
-          <section className="panel p-5 sm:p-6">
+          <section className="panel-light p-4 sm:p-6">
             <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="panel-title text-xl">Rating over time</h2>
+              <h2 className="section-title">Rating over time</h2>
               <span className="text-sm text-ink-soft">
                 Peak <b className="text-ink">{peakRating}</b> · everyone starts at {ELO_START}
               </span>
@@ -109,14 +109,14 @@ export default async function PlayerPage(props: PageProps<"/players/[id]">) {
             <RatingChart history={elo.history.get(id) ?? []} />
           </section>
 
-          <section className="panel p-5 sm:p-6">
-            <h2 className="panel-title mb-3 text-xl">Victory points per game</h2>
+          <section className="panel-light p-4 sm:p-6">
+            <h2 className="section-title mb-3">Victory points per game</h2>
             <VpChart playerId={id} games={games} />
           </section>
 
           <div className="grid gap-6 lg:grid-cols-2">
-            <section className="panel p-5 sm:p-6">
-              <h2 className="panel-title mb-3 text-xl">Head to head</h2>
+            <section className="panel-light p-4 sm:p-6">
+              <h2 className="section-title mb-3">Head to head</h2>
               <table className="table-ledger w-full text-left text-sm">
                 <thead>
                   <tr>
@@ -130,7 +130,7 @@ export default async function PlayerPage(props: PageProps<"/players/[id]">) {
                   {h2h.map((r) => (
                     <tr key={r.opponent.id}>
                       <td className="py-2">
-                        <PlayerChip player={r.opponent} size={24} />
+                        <PlayerChip player={r.opponent} size={26} />
                       </td>
                       <td className="py-2 text-right tabular-nums">{r.games}</td>
                       <td
@@ -149,8 +149,8 @@ export default async function PlayerPage(props: PageProps<"/players/[id]">) {
               </table>
             </section>
 
-            <section className="panel p-5 sm:p-6">
-              <h2 className="panel-title mb-3 text-xl">By expansion</h2>
+            <section className="panel-light p-4 sm:p-6">
+              <h2 className="section-title mb-3">By expansion</h2>
               <table className="table-ledger w-full text-left text-sm">
                 <thead>
                   <tr>
@@ -174,9 +174,9 @@ export default async function PlayerPage(props: PageProps<"/players/[id]">) {
             </section>
           </div>
 
-          <section className="panel p-5 sm:p-6">
+          <section className="panel-light p-4 sm:p-6">
             <div className="mb-4 flex items-center justify-between">
-              <h2 className="panel-title text-xl">Recent games</h2>
+              <h2 className="section-title">Recent games</h2>
               <Link href={`/games?player=${id}`} className="link text-sm">
                 All {games.length} games →
               </Link>

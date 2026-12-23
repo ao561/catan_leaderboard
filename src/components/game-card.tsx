@@ -19,7 +19,7 @@ export function GameCard({ game, players }: { game: Game; players: Player[] }) {
   return (
     <Link
       href={`/games/${game.id}`}
-      className="block rounded-xl border-2 border-sand bg-[#fffaf0]/70 p-4 transition hover:-translate-y-0.5 hover:border-wheat hover:shadow-md"
+      className="card block p-4 transition hover:border-wheat hover:shadow-md motion-safe:hover:-translate-y-0.5"
     >
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-ink-soft">
         <span className="inline-flex items-center gap-1.5">
@@ -40,9 +40,10 @@ export function GameCard({ game, players }: { game: Game; players: Player[] }) {
       </div>
 
       <div className="mt-3 flex items-center gap-2">
-        <CityIcon className="h-5 w-5 text-wheat" title="Winner" />
-        <span className="font-display text-lg font-bold text-wood-dark">{winner?.name ?? "Unknown"}</span>
-        <span className="text-ink-soft">won</span>
+        <CityIcon className="h-5 w-5 shrink-0 text-wheat" title="Winner" />
+        <span className="text-ink-soft">
+          <span className="font-display text-lg font-bold text-wood-dark">{winner?.name ?? "Unknown"}</span> won
+        </span>
       </div>
 
       <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-2">
@@ -51,7 +52,7 @@ export function GameCard({ game, players }: { game: Game; players: Player[] }) {
           if (!p) return null;
           return (
             <li key={gp.player_id} className="flex items-center gap-1.5 text-sm">
-              <PlayerHex player={p} size={22} />
+              <PlayerHex player={p} size={26} />
               <span className={gp.player_id === game.winner_id ? "font-bold" : ""}>{p.name}</span>
               <span className="font-display font-bold text-wood">{gp.victory_points}</span>
               {game.longest_road_id === gp.player_id ? (

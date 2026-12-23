@@ -37,7 +37,7 @@ export function AddPlayerSelect({
 /** One player in a list, with an optional remove button. */
 export function PickedPlayer({ player, note, onRemove }: { player: Player; note?: string; onRemove?: () => void }) {
   return (
-    <li className="flex items-center gap-3 rounded-xl border-2 border-sand bg-[#fffaf0]/70 p-2.5">
+    <li className="card flex items-center gap-3 p-2.5">
       <PlayerHex player={player} size={30} />
       <span className="flex-1 font-semibold">
         {player.name}
