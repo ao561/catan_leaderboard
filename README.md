@@ -102,7 +102,9 @@ supabase/migrations/  database schema, security policies and functions
 docs/                 rating method and setup guide
 ```
 
-## Credits
+## License and credits
 
-Fonts are Cinzel and Lora, under the SIL Open Font License. This is an unofficial fan project and isn't affiliated with or
-endorsed by CATAN GmbH.
+The code is available under the [MIT License](LICENSE). The Cinzel and Lora fonts are under the SIL Open Font License, with
+their licenses in [`assets/fonts/`](assets/fonts/).
+
+This is an unofficial fan project and isn't affiliated with or endorsed by CATAN GmbH.
