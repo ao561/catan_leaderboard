@@ -1,4 +1,4 @@
-/** Two letters for a player's badge: "Ali" → AL, "Amaan Omar" → AO. */
+/** Two letters for a player's badge: "Alice" → AL, "Anna Olsen" → AO. */
 export function initials(name: string) {
   const words = name.trim().split(/\s+/).filter(Boolean);
   const letters = (word = "") => Array.from(word);

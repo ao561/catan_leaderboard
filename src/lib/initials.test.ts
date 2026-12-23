@@ -3,13 +3,13 @@ import { test } from "node:test";
 import { initials } from "./initials.ts";
 
 test("one word uses its first two letters", () => {
-  assert.equal(initials("Ali"), "AL");
+  assert.equal(initials("Alice"), "AL");
   assert.equal(initials("DSS"), "DS");
   assert.equal(initials("X"), "X");
 });
 
 test("several words use the first and last initials", () => {
-  assert.equal(initials("Amaan Omar"), "AO");
+  assert.equal(initials("Anna Olsen"), "AO");
   assert.equal(initials("  mary  jane watson "), "MW");
 });
 
