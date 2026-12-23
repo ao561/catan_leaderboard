@@ -304,6 +304,17 @@ body {
       border-color 0.15s,
       box-shadow 0.15s;
   }
+  /* iPhone and iPad draw date fields in their own style, which adds the padding and border on
+     top of the full width, so the field sticks out of its panel. Other browsers are unaffected. */
+  @supports (-webkit-touch-callout: none) {
+    .input[type="date"] {
+      -webkit-appearance: none;
+      appearance: none;
+      box-sizing: border-box;
+      min-width: 0;
+    }
+  }
+
   .label {
     display: block;
     margin-bottom: 0.3rem;
